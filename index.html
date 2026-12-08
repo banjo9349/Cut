@@ -1,9 +1,11 @@
+```html
 <!DOCTYPE html>
-<html lang="th" class="dark">
+<html lang="th" class="dark" translate="no">
 <head>
     <meta charset="UTF-8">
+    <meta name="google" content="notranslate">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Beef Cuts Master 3D - กายวิภาคและชิ้นส่วนเนื้อวัว 360°</title>
+    <title>Beef Cuts Master 3D - Photorealistic Butcher Inspector</title>
 
     <!-- PWA Meta Tags -->
     <link rel="manifest" href="manifest.json">
@@ -80,15 +82,30 @@
         #canvas-wrapper {
             position: relative;
             width: 100%;
-            height: 310px;
+            height: 325px;
             background: radial-gradient(circle at 50% 42%, #1d2433 0%, #0d1017 78%, #090b10 100%);
             touch-action: none;
             overflow: hidden;
         }
         @media (min-width: 640px) {
-            #canvas-wrapper { height: 370px; }
+            #canvas-wrapper { height: 385px; }
         }
         #canvas-wrapper canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* Sub-cut Inspector 3D Canvas */
+        #subcut-3d-wrapper {
+            position: relative;
+            width: 100%;
+            height: 235px;
+            background: radial-gradient(circle at 50% 45%, #231922 0%, #11131a 82%, #0a0c10 100%);
+            touch-action: none;
+            overflow: hidden;
+        }
+        #subcut-3d-wrapper canvas {
             display: block;
             width: 100% !important;
             height: 100% !important;
@@ -115,14 +132,14 @@
 
     <!-- ==================== FIXED TOP HEADER ==================== -->
     <header class="fixed top-0 inset-x-0 z-40 bg-app-bg/90 backdrop-blur-lg border-b border-app-border/80" style="padding-top: var(--sat);">
-        <div class="max-w-lg mx-auto px-3.5 h-13 py-2 flex items-center justify-between gap-2">
+        <div class="max-w-lg mx-auto px-3.5 py-2 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-beef-500 to-amberx-600 flex items-center justify-center shadow-lg shadow-beef-500/25 shrink-0">
                     <i data-lucide="box" class="w-4 h-4 text-white"></i>
                 </div>
                 <div class="truncate">
                     <h1 class="text-sm font-bold tracking-tight text-white leading-none truncate">Beef Cuts Master 3D</h1>
-                    <p class="text-[10px] text-amberx-400/90 leading-tight mt-0.5 truncate">360° X-Ray Anatomy • 38 Cuts</p>
+                    <p class="text-[10px] text-amberx-400/90 leading-tight mt-0.5 truncate">Butcher 3D • Macro Cross-Section & MB</p>
                 </div>
             </div>
 
@@ -158,13 +175,12 @@
 
             <!-- 3D Viewport Card -->
             <div class="bg-app-surface rounded-3xl border border-app-border overflow-hidden shadow-2xl">
-                <!-- 3D Canvas -->
                 <div id="canvas-wrapper">
                     <!-- Floating Top-Left Status -->
                     <div class="absolute top-2.5 left-2.5 z-10 pointer-events-none flex flex-col gap-1">
-                        <span id="xray-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/10 text-[10px] font-semibold text-gray-200">
+                        <span id="xray-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/10 text-[10px] font-semibold text-gray-200">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                            แตะที่กล้ามเนื้อเพื่อ X-Ray โฟกัส
+                            แตะก้อนเนื้อตัดแต่งเพื่อ X-Ray โฟกัส
                         </span>
                     </div>
 
@@ -174,18 +190,143 @@
                         แสดงครบทุกส่วน
                     </button>
 
-                    <!-- Floating 3D Callout Pill -->
-                    <div id="callout-3d" class="hidden absolute bottom-11 left-1/2 -translate-x-1/2 z-10 pointer-events-none max-w-[92%] px-3 py-1.5 rounded-2xl bg-black/80 backdrop-blur-md border border-amberx-400/60 shadow-xl text-center">
-                        <p id="callout-title" class="text-xs font-bold text-white truncate"></p>
-                        <p id="callout-sub" class="text-[10px] text-amberx-400 truncate"></p>
-                    </div>
-
-                    <!-- Camera Preset Controls (Bottom Overlay) -->
+                    <!-- Camera Preset Controls -->
                     <div class="absolute bottom-2 inset-x-2 z-10 flex items-center justify-between gap-1">
                         <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
                             <button onclick="setCameraPreset('side')" class="px-2 py-1 rounded-lg bg-black/65 backdrop-blur-md border border-white/10 text-[10px] font-medium text-gray-200 hover:border-amberx-400 active:scale-95">ด้านข้าง</button>
                             <button onclick="setCameraPreset('top')" class="px-2 py-1 rounded-lg bg-black/65 backdrop-blur-md border border-white/10 text-[10px] font-medium text-gray-200 hover:border-amberx-400 active:scale-95">ด้านบน</button>
                             <button onclick="setCameraPreset('rear')" class="px-2 py-1 rounded-lg bg-black/65 backdrop-blur-md border border-white/10 text-[10px] font-medium text-gray-200 hover:border-amberx-400 active:scale-95">ด้านท้าย</button>
+                            <button onclick="setCameraPreset('front')" class="px-2 py-1 rounded-lg bg-black/65 backdrop-blur-md border border-white/10 text-[10px] font-medium text-gray-200 hover:border-amberx-400 active:scale-95">ด้านหน้า</button>
+                        </div>
+                        <button id="btn-autorotate" onclick="toggleAutoRotate()" class="shrink-0 px-2 py-1 rounded-lg bg-black/65 backdrop-blur-md border border-white/10 text-[10px] font-semibold text-amberx-400 flex items-center gap-1 active:scale-95">
+                            <i data-lucide="rotate-3d" class="w-3 h-3"></i>
+                            <span id="autorotate-txt">หมุน 360°</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live MB / BMS Marbling Bar (Updates 3D Cow & Sub-cut Textures in Real Time) -->
+                <div class="px-2.5 py-2 bg-app-bg/95 border-t border-app-border flex items-center justify-between gap-1.5">
+                    <span class="text-[10px] font-bold text-amberx-400 shrink-0 flex items-center gap-1">
+                        <i data-lucide="sparkles" class="w-3 h-3"></i> ลายไขมัน:
+                    </span>
+                    <div class="grid grid-cols-4 gap-1 flex-1">
+                        <button onclick="setGlobalMarbling(0)" id="hud-mb-0" class="hud-mb-btn py-1 px-1 rounded-lg border text-[10px] font-bold transition">MB 2-3</button>
+                        <button onclick="setGlobalMarbling(1)" id="hud-mb-1" class="hud-mb-btn py-1 px-1 rounded-lg border text-[10px] font-bold transition">MB 5-6</button>
+                        <button onclick="setGlobalMarbling(2)" id="hud-mb-2" class="hud-mb-btn py-1 px-1 rounded-lg border text-[10px] font-bold transition">MB 8-9</button>
+                        <button onclick="setGlobalMarbling(3)" id="hud-mb-3" class="hud-mb-btn py-1 px-1 rounded-lg border text-[10px] font-bold transition">MB 11-12</button>
+                    </div>
+                </div>
+
+                <!-- Primal Zone Filter Strip -->
+                <div class="p-2.5 bg-app-card/80 border-t border-app-border">
+                    <div id="zone-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+                </div>
+            </div>
+
+            <!-- Active Focus Card with Dual Action Buttons -->
+            <div id="active-cut-banner" class="hidden bg-gradient-to-br from-beef-900/85 via-app-surface to-app-surface rounded-2xl border border-amberx-500/50 p-3.5 shadow-xl space-y-2.5 animate-fade">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <span id="acb-zone" class="text-[10px] font-bold uppercase tracking-wider text-amberx-400 block">PRIMAL ZONE</span>
+                        <h2 id="acb-title" class="text-base font-bold text-white leading-snug">ชื่อชิ้นส่วน</h2>
+                        <p id="acb-sub" class="text-xs text-gray-300 mt-0.5">English / Japanese</p>
+                    </div>
+                    <div class="flex flex-col gap-1.5 shrink-0">
+                        <button onclick="openDetailModal(state.selectedCutId, 'slice')" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amberx-500 to-amberx-400 text-app-bg text-[11px] font-extrabold flex items-center gap-1 shadow-lg shadow-amberx-500/25 active:scale-95 transition">
+                            <i data-lucide="scissors" class="w-3.5 h-3.5"></i>
+                            <span>หน้าตัด & MB</span>
+                        </button>
+                        <button onclick="openDetailModal(state.selectedCutId, 'block')" class="px-3 py-1 rounded-xl bg-app-card border border-white/15 text-gray-200 text-[10px] font-semibold flex items-center justify-center gap-1 active:scale-95 transition">
+                            <i data-lucide="box" class="w-3 h-3 text-beef-500"></i>
+                            <span>ทั้งก้อน 3D</span>
+                        </button>
+                    </div>
+                </div>
+                <p id="acb-desc" class="text-xs text-gray-300 leading-relaxed line-clamp-2"></p>
+                <div class="flex items-center justify-between pt-1.5 border-t border-white/10 text-[11px]">
+                    <span id="acb-muscle" class="text-gray-400 truncate max-w-[66%]"></span>
+                    <span id="acb-temp" class="text-amberx-400 font-semibold shrink-0"></span>
+                </div>
+            </div>
+
+            <!-- Sub-cuts Selector Grid -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between px-1">
+                    <h3 id="zone-list-heading" class="text-xs font-bold text-gray-300">ชิ้นส่วนย่อยตัดแต่งทั้งหมด (39 ชิ้น)</h3>
+                    <span id="zone-list-count" class="text-[11px] text-gray-500">แตะเพื่อ X-Ray & ดูหน้าตัด</span>
+                </div>
+                <div id="zone-cuts-grid" class="grid grid-cols-1 gap-2"></div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: ENCYCLOPEDIA (39 SUB-CUTS) ==================== -->
+        <section id="tab-encyclopedia" class="hidden space-y-3 animate-fade">
+            <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input
+                    type="text"
+                    id="encyc-search"
+                    oninput="renderEncyclopedia()"
+                    placeholder="ค้นหาไทย / อังกฤษ / ฝรั่งเศส / ญี่ปุ่น เช่น Tomahawk, Bavette, Misuji..."
+                    class="w-full pl-10 pr-9 py-2.5 bg-app-surface border border-app-border rounded-2xl text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-beef-500"
+                >
+                <button id="encyc-clear" onclick="clearEncycSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white p-1">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                <button data-f="all" onclick="setEncycFilter('all')" class="ef-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-beef-500 text-white">ทั้งหมด</button>
+                <button data-f="steak" onclick="setEncycFilter('steak')" class="ef-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-app-surface border border-app-border text-gray-300">🥩 สเต๊ก</button>
+                <button data-f="yakiniku" onclick="setEncycFilter('yakiniku')" class="ef-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-app-surface border border-app-border text-gray-300">🔥 ยากินิกุ</button>
+                <button data-f="shabu" onclick="setEncycFilter('shabu')" class="ef-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-app-surface border border-app-border text-gray-300">🍲 ชาบู</button>
+                <button data-f="braise" onclick="setEncycFilter('braise')" class="ef-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-app-surface border border-app-border text-gray-300">🥘 ตุ๋น</button>
+                <button data-f="fav" onclick="setEncycFilter('fav')" class="ef-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-app-surface border border-app-border text-amberx-400">⭐ โปรด</button>
+            </div>
+
+            <div class="flex items-center justify-between px-1">
+                <span id="encyc-count" class="text-xs text-gray-400">แสดง 39 ชิ้นส่วน</span>
+                <span class="text-[11px] text-gray-500">แตะการ์ดเพื่อดูทั้งก้อน & ลายไขมัน MB</span>
+            </div>
+
+            <div id="encyc-list" class="grid grid-cols-1 gap-2.5"></div>
+        </section>
+
+        <!-- ==================== TAB 3: COMPARE MATRIX ==================== -->
+        <section id="tab-compare" class="hidden space-y-3 animate-fade">
+            <div class="bg-gradient-to-br from-beef-900/60 to-app-surface rounded-2xl p-3.5 border border-beef-500/30">
+                <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                    <i data-lucide="arrow-left-right" class="w-4 h-4 text-amberx-400"></i>
+                    ตารางเทียบระบบ ญี่ปุ่น (Wagyu) vs สากล & เกรดเมนู
+                </h2>
+                <p class="text-xs text-gray-300 mt-1 leading-relaxed">
+                    เปรียบเทียบชื่อเรียกชิ้นส่วนเดียวกันข้ามวัฒนธรรมการแล่ รวมถึงการแบ่งเกรด Karubi / Jyo Karubi / Tokujo Karubi
+                </p>
+            </div>
+            <div id="compare-list" class="space-y-2.5"></div>
+        </section>
+
+        <!-- ==================== TAB 4: MINI QUIZ ==================== -->
+        <section id="tab-quiz" class="hidden space-y-3.5 animate-fade">
+            <div class="bg-app-surface rounded-2xl border border-app-border p-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amberx-500/15 border border-amberx-500/30 flex items-center justify-center text-amberx-400">
+                        <i data-lucide="trophy" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] uppercase tracking-wider text-gray-400 block">สถิติสูงสุด</span>
+                        <span id="quiz-hs" class="text-base font-bold text-amberx-400">0 / 10</span>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <span class="text-[10px] uppercase tracking-wider text-gray-400 block">คะแนนรอบนี้</span>
+                    <span id="quiz-cs" class="text-base font-bold text-white">0 / 10</span>
+                </div>
+            </div>
+
+            <div class="bg-app-surface rounded-3xl border border-app-border p-4 space-y-4">
+  -white/10 text-[10px] font-medium text-gray-200 hover:border-amberx-400 active:scale-95">ด้านท้าย</button>
                             <button onclick="setCameraPreset('front')" class="px-2 py-1 rounded-lg bg-black/65 backdrop-blur-md border border-white/10 text-[10px] font-medium text-gray-200 hover:border-amberx-400 active:scale-95">ด้านหน้า</button>
                         </div>
                         <button id="btn-autorotate" onclick="toggleAutoRotate()" class="shrink-0 px-2 py-1 rounded-lg bg-black/65 backdrop-blur-md border border-white/10 text-[10px] font-semibold text-amberx-400 flex items-center gap-1 active:scale-95">
