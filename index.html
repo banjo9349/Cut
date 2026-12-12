@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#070b13" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="manifest" href="./manifest.json" />
+<title>Beef Cuts Master 3D — 48 Anatomical & Offal Cuts</title>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+<style>
+  :root {
+    --bg: #070b13;
+    --card: #0d1422;
+    --card-2: #121c2e;
+    --line: rgba(125, 211, 252, 0.16);
+    --line-strong: rgba(56, 189, 248, 0.38);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --amber: #f59e0b;
+    --amber-2: #fbbf24;
+    --cyan: #38bdf8;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+    overflow-x: hidden;
+  }
+
+  .app {
+    max-width: 520px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding: 14px 14px 86px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+
+  .brand p {
+    margin: 2px 0 0 0;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pwa-pill {
+    font-size: 10px;
+    font-weight: 700;
+    color: #cbd5e1;
+    background: var(--card-2);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 5px 9px;
+    cursor: pointer;
+  }
+
+  .pwa-pill.ready {
+    border-color: rgba(52, 211, 153, 0.45);
+    color: #6ee7b7;
+  }
+
+  .search-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--text);
+    font-size: 15px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+
+  .sys-bar {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr 1.1fr;
+    gap: 7px;
+  }
+
+  .sys-btn {
+    background: var(--card);
+    border: 1px solid var(--line);
+    color: #cbd5e1;
+    border-radius: 10px;
+    padding: 8px 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .sys-btn.active {
+    background: linear-gradient(135deg, #e11d48, #be123c);
+    color: #fff;
+    border-color: rgba(251, 113, 133, 0.55);
+  }
+
+  .xray-box {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    background: radial-gradient(circle at 50% 42%, #132944 0%, #091322 68%, #050a12 100%);
+    box-shadow: inset 0 0 40px rgba(56, 189, 248, 0.08);
+  }
+
+  .xray-hud-top {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    z-index: 4;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .focus-tag {
+    pointer-events: auto;
+    background: rgba(8, 15, 28, 0.86);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(245, 158, 11, 0.55);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fde68a;
+    line-height: 1.3;
+    max-width: 74%;
+  }
+
+  .focus-tag small {
+    display: block;
+    font-size: 10px;
+    font-weight: 500;
+    color: #93c5fd;
+    margin-top: 1px;
+  }
+
+  .skeleton-btn {
+    pointer-events: auto;
+    background: rgba(12, 22, 39, 0.88);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #bae6fd;
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .skeleton-btn.active {
+    background: rgba(56, 189, 248, 0.24);
+    color: #fff;
+    border-color: #38bdf8;
+  }
+
+  #threeHost {
+    width: 100%;
+    height: 255px;
+    touch-action: none;
+    position: relative;
+  }
+
+  #threeHost canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  .xray-hud-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 12px;
+    background: rgba(5, 10, 18, 0.88);
+    border-top: 1px solid rgba(148, 163, 184, 0.12);
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+
+  .xray-hud-bottom strong {
+    color: #7dd3fc;
+  }
+
+  .group-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+
+  .cam-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .cam-btn {
+    background: var(--card);
+    border: 1px solid var(--line);
+    color: #cbd5e1;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .cam-btn.active, .cam-btn.spinning {
+    background: rgba(245, 158, 11, 0.18);
+    border-color: var(--amber);
+    color: #fde68a;
+  }
+
+  .cam-btn.rotate-360 {
+    margin-left: auto;
+    border-color: rgba(56, 189, 248, 0.35);
+    color: #7dd3fc;
+  }
+
+  .zone-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .zone-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .zone-btn {
+    flex: 0 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    color: #cbd5e1;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .zone-btn.active {
+    background: var(--amber);
+    color: #090d16;
+    border-color: var(--amber-2);
+  }
+
+  .detail-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .detail-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .detail-kicker {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--amber-2);
+  }
+
+  .detail-title {
+    margin: 2px 0 0 0;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.3;
+  }
+
+  .detail-sub {
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .cut-select {
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 11px;
+    max-width: 148px;
+  }
+
+  .dual-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .dual-panel {
+    background: var(--card-2);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 11px;
+    padding: 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .dual-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #cbd5e1;
+    white-space: nowrap;
+  }
+
+  .badge-3d {
+    color: var(--amber-2);
+    font-size: 9px;
+  }
+
+  .badge-xs {
+    color: var(--cyan);
+    font-size: 9px;
+  }
+
+  .mini-canvas {
+    width: 100%;
+    height: 104px;
+    border-radius: 8px;
+    background: #080d17;
+    display: block;
+  }
+
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    background: var(--card-2);
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    border-radius: 10px;
+    padding: 7px 5px;
+    text-align: center;
+  }
+
+  .metric-box span {
+    display: block;
+    font-size: 9.5px;
+    color: var(--muted);
+  }
+
+  .metric-box strong {
+    display: block;
+    margin-top: 2px;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--amber-2);
+  }
+
+  .metric-box strong.temp-val {
+    color: var(--cyan);
+  }
+
+  .cta-orange {
+    width: 100%;
+    border: none;
+    border-radius: 11px;
+    padding: 10px 12px;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #090d16;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .deep-box {
+    display: none;
+    background: #080e1a;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: #e2e8f0;
+  }
+
+  .deep-box.open {
+    display: block;
+  }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 520px;
+    background: rgba(8, 13, 22, 0.95);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 7px 6px 9px 6px;
+    z-index: 20;
+  }
+
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .nav-btn.active {
+    color: var(--amber-2);
+  }
+
+  .nav-btn .ico {
+    font-size: 16px;
+  }
+
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 15, 0.78);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 40;
+  }
+
+  .modal-bg.open {
+    display: flex;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 430px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    padding: 13px;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+
+  .modal-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .modal-top h3 {
+    margin: 0;
+    font-size: 13.5px;
+  }
+
+  .modal-close {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--card-2);
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .modal-input {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--card-2);
+    color: var(--text);
+    font-size: 12.5px;
+    margin-bottom: 8px;
+  }
+
+  .modal-item {
+    background: var(--card-2);
+    border: 1px solid transparent;
+    border-radius: 9px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+
+  .modal-item:hover {
+    border-color: var(--amber);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="brand">
+      <h1>Beef Cuts Master 3D</h1>
+      <p id="cutCountSub">Anatomical X-Ray • 48 Cuts</p>
+    </div>
+    <div class="header-right">
+      <button class="pwa-pill" id="pwaBadge">PWA Ready</button>
+      <button class="search-btn" id="searchBtn" aria-label="ค้นหา">🔍</button>
+    </div>
+  </div>
+
+  <div class="sys-bar">
+    <button class="sys-btn active" data-sys="jp">🇯🇵 ระบบญี่ปุ่น</button>
+    <button class="sys-btn" data-sys="intl">🌐 ระบบสากล</button>
+    <button class="sys-btn" data-sys="compare">⚖️ เทียบ 2 ระบบ</button>
+  </div>
+
+  <div class="xray-box">
+    <div class="xray-hud-top">
+      <div class="focus-tag" id="focusTag">
+        โฟกัส: リブカブリ (ฝาริบอาย) • MB 8-9
+        <small id="focusSub">สากล: Ribeye Cap (Spinalis Dorsi)</small>
+      </div>
+      <button class="skeleton-btn active" id="skeletonBtn">🦴 โครงกระดูก</button>
+    </div>
+
+    <div id="threeHost"></div>
+
+    <div class="xray-hud-bottom">
+      <span id="viewHint">Three.js 3D • ลากหมุน / ซูม / แตะโซน</span>
+      <strong id="yawLabel">Yaw 0°</strong>
+    </div>
+  </div>
+
+  <div>
+    <div class="group-label">Camera Presets</div>
+    <div class="cam-row">
+      <button class="cam-btn active" data-cam="side">ด้านข้าง</button>
+      <button class="cam-btn" data-cam="top">ด้านบน</button>
+      <button class="cam-btn" data-cam="rear">ด้านท้าย</button>
+      <button class="cam-btn rotate-360" id="rotate360Btn">↻ หมุน 360°</button>
+    </div>
+  </div>
+
+  <div>
+    <div class="group-label">Primal Zone filter</div>
+    <div class="zone-row" id="zoneRow">
+      <button class="zone-btn active" data-zone="all">ทั้งหมด (48)</button>
+      <button class="zone-btn" data-zone="head">หัว & ลิ้น</button>
+      <button class="zone-btn" data-zone="chuck">สันคอ & ไหล่</button>
+      <button class="zone-btn" data-zone="rib">ซี่โครง • ริบอาย</button>
+      <button class="zone-btn" data-zone="loin">สันนอก</button>
+      <button class="zone-btn" data-zone="tender">สันใน</button>
+      <button class="zone-btn" data-zone="round">สะโพกบน</button>
+      <button class="zone-btn" data-zone="plate">ท้อง & อก</button>
+      <button class="zone-btn" data-zone="shank">น่อง & หาง</button>
+      <button class="zone-btn" data-zone="horumon">เครื่องใน (Horumon)</button>
+    </div>
+  </div>
+
+  <div class="detail-card">
+    <div class="detail-top">
+      <div>
+        <div class="detail-kicker" id="detailKicker">โซน: ซี่โครง • ริบอาย (Rib / ロース)</div>
+        <h2 class="detail-title" id="detailTitle">ฝาริบอาย — Ribeye Cap (Spinalis Dorsi)</h2>
+        <div class="detail-sub" id="detailSub">JP: リブカブリ (Ribu Kaburi) • INTL: Ribeye Cap (Spinalis Dorsi)</div>
+      </div>
+      <select class="cut-select" id="cutSelect"></select>
+    </div>
+
+    <div class="dual-grid">
+      <div class="dual-panel">
+        <div class="dual-head">
+          <span>ก่อนตัดแต่ง (Butcher Trim)</span>
+          <span class="badge-3d">3D</span>
+        </div>
+        <canvas class="mini-canvas" id="trimCanvas"></canvas>
+      </div>
+      <div class="dual-panel">
+        <div class="dual-head">
+          <span>หน้าตัดหั่นสไลด์ (Macro Slice)</span>
+          <span class="badge-xs">X-Section</span>
+        </div>
+        <canvas class="mini-canvas" id="sliceCanvas"></canvas>
+      </div>
+    </div>
+
+    <div class="metrics-row">
+      <div class="metric-box">
+        <span>ความนุ่ม</span>
+        <strong id="mTenderness">★★★★★</strong>
+      </div>
+      <div class="metric-box">
+        <span>มันแทรก</span>
+        <strong id="mMarbling">★★★★★</strong>
+      </div>
+      <div class="metric-box">
+        <span>รสเนื้อ</span>
+        <strong id="mFlavor">★★★★☆</strong>
+      </div>
+      <div class="metric-box">
+        <span>อุณหภูมิ</span>
+        <strong class="temp-val" id="mTemp">54–57°C</strong>
+      </div>
+    </div>
+
+    <button class="cta-orange" id="deepBtn">ผ่าครึ่งดูเนื้อใน 3D / ข้อมูลเชิงลึก</button>
+    <div class="deep-box" id="deepBox"></div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="xray">
+    <span class="ico">🩻</span>
+    <span>3D กายวิภาค</span>
+  </button>
+  <button class="nav-btn" data-tab="catalog">
+    <span class="ico">📦</span>
+    <span>คลังชิ้นส่วน</span>
+  </button>
+  <button class="nav-btn" data-tab="compare">
+    <span class="ico">⚖️</span>
+    <span>เทียบระบบ</span>
+  </button>
+  <button class="nav-btn" data-tab="quiz">
+    <span class="ico">🏆</span>
+    <span>ควิซ</span>
+  </button>
+</nav>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal-card">
+    <div class="modal-top">
+      <h3 id="modalTitle">ค้นหา</h3>
+      <button class="modal-close" id="modalClose">✕</button>
+    </div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const CUTS = [
+  // 1-4: หัว & ลิ้น (Head & Tongue / タン)
+  {
+    id: "tan_moto", zone: "head", zoneText: "โซน: หัว & ลิ้น (Head & Tongue / タン)",
+    jp: "タン元 (Tan-moto)", th: "โคนลิ้นวัว", intl: "Tongue Base / Root", mb: "MB 8-10",
+    tenderness: "★★★★★", marbling: "★★★★★", flavor: "★★★★☆", temp: "58–63°C",
+    pos: [-1.26, -0.05, 0.10], scale: [0.22, 0.12, 0.16], rot: [0, 0, -0.10],
+    capTag: "Outer Membrane", eyeTag: "Base Marbling",
+    desc: "โคนลิ้นส่วนในสุด ไขมันแทรกละเอียดและนุ่มที่สุดของลิ้นวัว เหมาะสำหรับหั่นหนาปิ้งย่างยากินิกุ"
+  },
+  {
+    id: "tan_naka", zone: "head", zoneText: "โซน: หัว & ลิ้น (Head & Tongue / タン)",
+    jp: "タン中 (Tan-naka)", th: "กลางลิ้นวัว", intl: "Tongue Mid-Section", mb: "MB 6-8",
+    tenderness: "★★★★☆", marbling: "★★★★☆", flavor: "★★★★☆", temp: "58–63°C",
+    pos: [-1.44, -0.08, 0.10], scale: [0.24, 0.11, 0.15], rot: [0, 0, -0.12],
+    capTag: "Trimmed Skin", eyeTag: "Crisp Muscle",
+    desc: "ส่วนกลางลิ้นที่สมดุลระหว่างความนุ่มและสัมผัสเด้งกรุบกรอบเฉพาะตัว นิยมสไลด์พอดีคำย่างไฟแรง"
+  },
+  {
+    id: "tan_saki", zone: "head", zoneText: "โซน: หัว & ลิ้น (Head & Tongue / タン)",
+    jp: "タン先 (Tan-saki)", th: "ปลายลิ้นวัว", intl: "Tongue Tip", mb: "MB 3-5",
+    tenderness: "★★☆☆☆", marbling: "★★☆☆☆", flavor: "★★★★☆", temp: "65–85°C",
+    pos: [-1.62, -0.11, 0.09], scale: [0.20, 0.09, 0.13], rot: [0, 0, -0.14],
+    capTag: "Firm Tip", eyeTag: "Dense Fiber",
+    desc: "ปลายลิ้นเส้นใยแน่นและมันแทรกน้อยกว่าส่วนกลาง เหมาะกับตุ๋น สับทำไส้ หรือหั่นบางเคี่ยวซุป"
+  },
+  {
+    id: "hoppe", zone: "head", zoneText: "โซน: หัว & ลิ้น (Head & Tongue / タン)",
+    jp: "ほっぺ・ツラミ (Hoppe / Tsurami)", th: "แก้มวัว / สึรามี", intl: "Beef Cheek (Masseter)", mb: "MB 5-7",
+    tenderness: "★★★★☆", marbling: "★★★☆☆", flavor: "★★★★★", temp: "70–90°C",
+    pos: [-1.32, -0.18, 0.24], scale: [0.26, 0.16, 0.14], rot: [0, 0, -0.05],
+    capTag: "Collagen Layer", eyeTag: "Cheek Muscle",
+    desc: "กล้ามเนื้อบดเคี้ยวบริเวณแก้ม คอลลาเจนสูงมาก เมื่อตุ๋นจนนุ่มจะได้เนื้อฉ่ำละลายและรสเข้มข้นลึก"
+  },
+
+  // 5-12: สันคอ & ไหล่ (Chuck / カタ)
+  {
+    id: "kata_rosu", zone: "chuck", zoneText: "โซน: สันคอ & ไหล่ (Chuck / カタ)",
+    jp: "カタロース (Kata-rosu)", th: "สันคอวัว (คาตะโรสุ)", intl: "Chuck Roll", mb: "MB 6-8",
+    tenderness: "★★★☆☆", marbling: "★★★★☆", flavor: "★★★★★", temp: "58–68°C",
+    pos: [-0.84, 0.28, 0.34], scale: [0.56, 0.25, 0.30], rot: [0, 0, 0.16],
+    capTag: "Chuck Cap", eyeTag: "Chuck Eye",
+    desc: "กล้ามเนื้อสันคอต่อเนื่องจากริบอาย มีชั้นมันแทรกและรสเนื้อเข้มข้น ใช้ดีทั้งสไลด์ชาบู-สุกี้ยากี้และย่าง"
+  },
+  {
+    id: "zabuton", zone: "chuck", zoneText: "โซน: สันคอ & ไหล่ (Chuck / カタ)",
+    jp: "ザブトン (Zabuton)", th: "ซาบูตง / หัวสันคอเกรดพรีเมียม", intl: "Chuck Flap Tail (Spinalis)", mb: "MB 9-11",
+    tenderness: "★★★★★", marbling: "★★★★★", flavor: "★★★★☆", temp: "54–57°C",
+    pos: [-0.74, 0.36, 0.42], scale: [0.34, 0.18, 0.24], rot: [0, 0, 0.14],
+    capTag: "Fine Marbling", eyeTag: "Zabuton Core",
+    desc: "ส่วนปลายของสันคอที่แยกออกมามีลายไขมันละเอียดดุจผ้าเบาะ นุ่มละมุนมากในเมนูยากินิกุ"
+  },
+  {
+    id: "misuji", zone: "chuck", zoneText: "โซน: สันคอ & ไหล่ (Chuck / カタ)",
+    jp: "ミスジ (Misuji)", th: "ใบพายส่วนใน / มิสุจิ", intl: "Top Blade / Flat Iron (Infraspinatus)", mb: "MB 7-9",
+    tenderness: "★★★★★", marbling: "★★★★☆", flavor: "★★★★☆", temp: "55–58°C",
+    pos: [-0.76, 0.04, 0.52], scale: [0.34, 0.20, 0.22], rot: [0, 0, -0.15],
+    capTag: "Seam Line", eyeTag: "Infraspinatus",
+    desc: "กล้ามเนื้อบนกระดูกสะบักที่มีลายเส้นไขมันคล้ายกิ่งไม้ นุ่มเด้งและให้รสสัมผัสโดดเด่น"
+  },
+  {
+    id: "kurumi", zone: "chuck", zoneText: "โซน: สันคอ & ไหล่ (Chuck / カタ)",
+    jp: "クリミ・ウデ (Kurumi / Ude)", th: "เนื้อหัวไหล่ / คุรุมิ", intl: "Chuck Shoulder Clod", mb: "MB 4-6",
+    tenderness: "★★★☆☆", marbling: "★★★☆☆", flavor: "★★★★☆", temp: "58–66°C",
+    pos: [-0.90, -0.05, 0.44], scale: [0.36, 0.22, 0.24], rot: [0, 0, -0.12],
+    capTag: "Shoulder Trim", eyeTag: "Clod Center",
+    desc: "กล้ามเนื้อช่วงไหล่ที่มีเนื้อแดงชัด รสเนื้อเต็มคำ เหมาะกับการหั่นสเต๊กหรือสไลด์ผัด-ย่าง"
+  },
+  {
+    id: "togarashi", zone: "chuck", zoneText: "โซน: สันคอ & ไหล่ (Chuck / カタ)",
+    jp: "トウガラシ (Togarashi)", th: "พริกหยวก / โทการาชิ", intl: "Oyster Blade (Supraspinatus)", mb: "MB 5-7",
+    tenderness: "★★★★☆", marbling: "★★★☆☆", flavor: "★★★★★", temp: "56–62°C",
+    pos: [-0.66, 0.14, 0.46], scale: [0.28, 0.16, 0.20], rot: [0, 0, -0.08],
+    capTag: "Outer Seam", eyeTag: "Supraspinatus",
+    desc: "กล้ามเนื้อขนาดกะทัดรัดรูปทรงคล้ายพริก รสเนื้อเข้มข้นจัดจ้านและนุ่มกว่าส่วนไหล่ทั่วไป"
+  },
+  {
+    id: "sanbon_sji", zone: "chuck", zoneText: "โซน: สันคอ & ไหล่ (Chuck / カタ)",
+    jp: "サンボンスジ (Sanbon-suji)", th: "ซัมบงสุจิ (เอ็น 3 แนว)", intl: "Triple Seam Shoulder Cut", mb: "MB 6-8",
+    tenderness: "★★★☆☆", marbling: "★★★★☆", flavor: "★★★★★", temp: "60–75°C",
+    pos: [-0.86, -0.22, 0.36], scale: [0.32, 0.16, 0.20], rot: [0, 0, -0.18],
+    capTag: "Seam Veins", eyeTag: "Dense Muscle",
+    desc: "ชิ้นส่วนช่วงไหล่ที่มีแนวเอ็นบางๆ แทรกหลายชั้น ให้กลิ่นรสเนื้อเข้มข้นเมื่อย่างหรือตุ๋น"
+  },
+  {
+    id: "neck", zone: "chuck", zoneText: "โซน: สันคอ & ไหล่ (Chuck / カタ)",
+    jp: "ネック (Neck)", th: "คอวัว", intl: "Beef Neck", mb: "MB 3-5",
+    tenderness: "★★☆☆☆", marbling: "★★★☆☆", flavor: "★★★★★", temp: "75–92°C",
+    pos: [-1.08, 0.14, 0.20], scale: [0.34, 0.20, 0.22], rot: [0, 0, 0.22],
+    capTag: "Neck Trim", eyeTag: "Working Muscle",
+    desc: "กล้ามเนื้อคอที่ใช้งานหนักที่สุด รสเข้มข้นมาก เหมาะกับสตูว์ ซุป แกง หรือบดทำแฮมเบิร์ก"
+  },
+  {
+    id: "kuri", zone: "chuck", zoneText: "โซน: สันคอ & ไหล่ (Chuck / カタ)",
+    jp: "クリ (Kuri)", th: "คุริ / ลูกเกาลัดไหล่", intl: "Shoulder Tender / Clod Heart", mb: "MB 5-7",
+    tenderness: "★★★★☆", marbling: "★★★☆☆", flavor: "★★★★☆", temp: "56–62°C",
+    pos: [-0.98, -0.28, 0.30], scale: [0.28, 0.16, 0.18], rot: [0, 0, -0.10],
+    capTag: "Silverskin", eyeTag: "Heart Muscle",
+    desc: "ชิ้นเนื้อทรงกลมรีคล้ายลูกเกาลัดบริเวณหัวไหล่ เนื้อแน่นนุ่มปานกลาง เหมาะกับย่างหรือผัด"
+  },
+
+  // 13-17: ซี่โครง • ริบอาย (Rib / ロース)
+  {
+    id: "ribu_kaburi", zone: "rib", zoneText: "โซน: ซี่โครง • ริบอาย (Rib / ロース)",
+    jp: "リブカブリ (Ribu Kaburi)", th: "ฝาริบอาย", intl: "Ribeye Cap (Spinalis Dorsi)", mb: "MB 8-9",
+    tenderness: "★★★★★", marbling: "★★★★★", flavor: "★★★★☆", temp: "54–57°C",
+    pos: [-0.22, 0.42, 0.34], scale: [0.52, 0.18, 0.28], rot: [0, 0, 0.12],
+    capTag: "Cap (Spinalis)", eyeTag: "Eye (Longissimus)",
+    desc: "กล้ามเนื้อชั้นนอกสุดแนวกึ่งกลางซี่โครง-ริบอาย ลายไขมันละเอียดมาก นุ่มฉ่ำโดดเด่น เหมาะกับย่างไฟกลาง-แรง"
+  },
+  {
+    id: "ribu_rosu", zone: "rib", zoneText: "โซน: ซี่โครง • ริบอาย (Rib / ロース)",
+    jp: "リブロース (Rib-rosu)", th: "ริบโรส / ริบอาย", intl: "Ribeye Roll (Longissimus Dorsi)", mb: "MB 7-10",
+    tenderness: "★★★★☆", marbling: "★★★★★", flavor: "★★★★★", temp: "54–57°C",
+    pos: [-0.24, 0.26, 0.30], scale: [0.56, 0.22, 0.30], rot: [0, 0, 0.08],
+    capTag: "Spinalis Cap", eyeTag: "Longissimus Eye",
+    desc: "ชิ้นส่วนยอดนิยมช่วงกลางลำตัวที่มีทั้งตาเนื้อและฝาเนื้อไขมันแทรกสวย ให้ความฉ่ำและกลิ่นหอมเฉพาะตัว"
+  },
+  {
+    id: "karubi", zone: "rib", zoneText: "โซน: ซี่โครง • ริบอาย (Rib / ロース)",
+    jp: "カルビ (Karubi)", th: "คารูบิ / ซี่โครงสั้น", intl: "Short Rib (Intercostals)", mb: "MB 7-9",
+    tenderness: "★★★★☆", marbling: "★★★★★", flavor: "★★★★★", temp: "58–64°C",
+    pos: [-0.28, -0.10, 0.46], scale: [0.52, 0.20, 0.24], rot: [0, 0, -0.26],
+    capTag: "Fat Seam", eyeTag: "Rib Intercostal",
+    desc: "อยู่ระหว่างซี่โครงช่วงกลาง-ล่าง ไขมันแทรกสลับเส้นใยชัดเจน ให้กลิ่นหอมเข้มข้นเมื่อย่างไฟแรง"
+  },
+  {
+    id: "nakaochi_karubi", zone: "rib", zoneText: "โซน: ซี่โครง • ริบอาย (Rib / ロース)",
+    jp: "中落ちカルビ (Nakaochi Karubi)", th: "นากาโอจิ คารูบิ / เนื้อแซะซี่โครง", intl: "Rib Finger Meat", mb: "MB 6-8",
+    tenderness: "★★★★☆", marbling: "★★★★☆", flavor: "★★★★★", temp: "60–66°C",
+    pos: [-0.24, -0.26, 0.44], scale: [0.44, 0.15, 0.20], rot: [0, 0, -0.20],
+    capTag: "Intercostal Fat", eyeTag: "Finger Strip",
+    desc: "เนื้อแถบยาวที่เลาะจากซี่โครง มีความฉ่ำและกรุบสู้ฟันเล็กน้อย เหมาะกับปิ้งย่างสไตล์ญี่ปุ่น"
+  },
+  {
+    id: "kainomi", zone: "rib", zoneText: "โซน: ซี่โครง • ริบอาย (Rib / ロース)",
+    jp: "カイノミ (Kainomi)", th: "ไคโนะมิ / เนื้อติดสันในชายโครง", intl: "Rib Flank / Thin Skirt Cut", mb: "MB 7-9",
+    tenderness: "★★★★★", marbling: "★★★★☆", flavor: "★★★★☆", temp: "55–59°C",
+    pos: [-0.14, 0.04, 0.42], scale: [0.36, 0.16, 0.22], rot: [0, 0, -0.10],
+    capTag: "Soft Seam", eyeTag: "Kainomi Core",
+    desc: "ชิ้นส่วนเชื่อมระหว่างสันในและซี่โครง-ท้อง มีความนุ่มใกล้เคียงสันในแต่มีรสชาติเข้มข้นกว่า"
+  },
+
+  // 18-21: สันนอก (Sirloin / サーロイン)
+  {
+    id: "sirloin", zone: "loin", zoneText: "โซน: สันนอก (Sirloin / サーロイン)",
+    jp: "サーロイン (Sirloin)", th: "สันนอก / เซอร์ลอยน์", intl: "Strip Loin / NY Strip", mb: "MB 8-10",
+    tenderness: "★★★★☆", marbling: "★★★★★", flavor: "★★★★★", temp: "54–57°C",
+    pos: [0.34, 0.36, 0.30], scale: [0.58, 0.22, 0.28], rot: [0, 0, 0.04],
+    capTag: "Loin Fat Cap", eyeTag: "Longissimus",
+    desc: "แนวกล้ามเนื้อสันหลังถัดจากริบอาย เนื้อแน่นเด้งมีโครงสร้างชัดเจน เหมาะกับสเต๊กชิ้นหนาและย่าง"
+  },
+  {
+    id: "ichibo", zone: "loin", zoneText: "โซน: สันนอก (Sirloin / サーロイン)",
+    jp: "イチボ (Ichibo)", th: "พิคานญ่า / อิจิโบะ", intl: "Picanha / Rump Cap (Biceps Femoris)", mb: "MB 7-9",
+    tenderness: "★★★★☆", marbling: "★★★★☆", flavor: "★★★★★", temp: "54–57°C",
+    pos: [0.68, 0.30, 0.32], scale: [0.38, 0.20, 0.24], rot: [0, 0, -0.14],
+    capTag: "Thick Fat Cap", eyeTag: "Picanha Cut",
+    desc: "ส่วนท้ายของสันนอกต่อกับสะโพก มีชั้นไขมันหนาด้านบน ช่วยให้ย่างแล้วฉ่ำหอมมาก"
+  },
+  {
+    id: "ranpu", zone: "loin", zoneText: "โซน: สันนอก (Sirloin / サーロイン)",
+    jp: "ランプ (Ranpu)", th: "ลัมป์ / สะโพกตอนบน", intl: "Top Sirloin / Rump", mb: "MB 6-8",
+    tenderness: "★★★★☆", marbling: "★★★☆☆", flavor: "★★★★☆", temp: "55–59°C",
+    pos: [0.56, 0.26, 0.30], scale: [0.38, 0.20, 0.24], rot: [0, 0, -0.06],
+    capTag: "Lean Trim", eyeTag: "Rump Eye",
+    desc: "เนื้อส่วนลัมป์ที่เชื่อมระหว่างสันนอกและสะโพก เนื้อแดงแน่นนุ่มกำลังดี รสสะอาด"
+  },
+  {
+    id: "maki_rosu", zone: "loin", zoneText: "โซน: สันนอก (Sirloin / サーロイン)",
+    jp: "巻きロース (Maki-rosu)", th: "มากิโรส / สันนอกม้วน", intl: "Rolled Loin Cut", mb: "MB 7-9",
+    tenderness: "★★★★☆", marbling: "★★★★☆", flavor: "★★★★☆", temp: "55–58°C",
+    pos: [0.46, 0.34, 0.28], scale: [0.32, 0.18, 0.22], rot: [0, 0, 0.02],
+    capTag: "Outer Layer", eyeTag: "Inner Roll",
+    desc: "ชิ้นส่วนสันนอกช่วงรอยต่อที่ให้ลายเนื้อสวยและนุ่มฉ่ำ เหมาะกับสไลด์ย่างหรือสเต๊ก"
+  },
+
+  // 22-24: สันใน (Tenderloin / ヒレ)
+  {
+    id: "hire", zone: "tender", zoneText: "โซน: สันใน (Tenderloin / ヒレ)",
+    jp: "ヒレ (Hire)", th: "สันใน / เทนเดอร์ลอยน์", intl: "Tenderloin (Psoas Major)", mb: "MB 7-9",
+    tenderness: "★★★★★", marbling: "★★★☆☆", flavor: "★★★☆☆", temp: "52–55°C",
+    pos: [0.24, 0.10, -0.04], scale: [0.56, 0.16, 0.18], rot: [0, 0, 0.02],
+    capTag: "Silver Skin", eyeTag: "Psoas Core",
+    desc: "มัดกล้ามเนื้อที่ใช้งานน้อยที่สุด เส้นใยละเอียดมาก นุ่มที่สุดในตัววัว ควรคุมไฟไม่ให้สุกเกิน"
+  },
+  {
+    id: "chateaubriand", zone: "tender", zoneText: "โซน: สันใน (Tenderloin / ヒレ)",
+    jp: "シャトーブリアン (Chateaubriand)", th: "ชาโตบริยอง / กลางสันใน", intl: "Center-Cut Tenderloin", mb: "MB 8-11",
+    tenderness: "★★★★★", marbling: "★★★★☆", flavor: "★★★★☆", temp: "52–55°C",
+    pos: [0.22, 0.12, 0.04], scale: [0.30, 0.16, 0.16], rot: [0, 0, 0.0],
+    capTag: "Prime Center", eyeTag: "Tenderloin Heart",
+    desc: "ส่วนกลางที่หนาและนุ่มที่สุดของสันใน ได้รับความนิยมสูงสำหรับสเต๊กชิ้นหนาและยากินิกุระดับพรีเมียม"
+  },
+  {
+    id: "hire_mimi", zone: "tender", zoneText: "โซน: สันใน (Tenderloin / ヒレ)",
+    jp: "ヒレ耳 (Hire-mimi)", th: "ปลายสันใน / หูสันใน", intl: "Tenderloin Tail / Side", mb: "MB 6-8",
+    tenderness: "★★★★☆", marbling: "★★★☆☆", flavor: "★★★★☆", temp: "53–56°C",
+    pos: [0.42, 0.06, -0.02], scale: [0.26, 0.13, 0.15], rot: [0, 0, -0.04],
+    capTag: "Tail Trim", eyeTag: "Tender Tail",
+    desc: "ส่วนปลายของสันในที่ขนาดเล็กลงแต่ยังคงความนุ่มละเอียด เหมาะกับย่างเร็วหรือหั่นชิ้นพอดีคำ"
+  },
+
+  // 25-31: สะโพกบน (Round / モモ)
+  {
+    id: "shintama", zone: "round", zoneText: "โซน: สะโพกบน (Round / モモ)",
+    jp: "シンタマ (Shintama)", th: "ชินทามะ / สะโพกด้านหน้า", intl: "Knuckle / Sirloin Tip", mb: "MB 5-7",
+    tenderness: "★★★☆☆", marbling: "★★★☆☆", flavor: "★★★★☆", temp: "55–60°C",
+    pos: [0.88, 0.16, 0.34], scale: [0.42, 0.22, 0.24], rot: [0, 0, -0.10],
+    capTag: "Tip Cover", eyeTag: "Knuckle Core",
+    desc: "มัดกล้ามเนื้อสะโพกตอนหน้า มีเนื้อแดงสวยและไขมันแทรกปานกลาง เหมาะทั้งย่างและสไลด์บาง"
+  },
+  {
+    id: "maru_kawa", zone: "round", zoneText: "โซน: สะโพกบน (Round / モモ)",
+    jp: "マルカワ (Maru-kawa)", th: "มาร์คาวะ / นอกสะโพก", intl: "Rectus Femoris / Tip", mb: "MB 5-7",
+    tenderness: "★★★☆☆", marbling: "★★★☆☆", flavor: "★★★★☆", temp: "55–60°C",
+    pos: [0.92, 0.04, 0.36], scale: [0.34, 0.18, 0.20], rot: [0, 0, -0.14],
+    capTag: "Outer Skin", eyeTag: "Round Muscle",
+    desc: "ส่วนประกอบของชินทามะที่อยู่ด้านนอก เนื้อแน่นกำลังดีและให้รสเนื้อชัดเจน"
+  },
+  {
+    id: "tomosankaku", zone: "round", zoneText: "โซน: สะโพกบน (Round / モモ)",
+    jp: "トモサンカク (Tomosankaku)", th: "โทโมซันคาคุ / สามเหลี่ยมสะโพก", intl: "Tri-Tip / Bottom Sirloin", mb: "MB 6-8",
+    tenderness: "★★★★☆", marbling: "★★★★☆", flavor: "★★★★☆", temp: "55–58°C",
+    pos: [0.84, 0.22, 0.38], scale: [0.32, 0.18, 0.22], rot: [0, 0, -0.12],
+    capTag: "Tri-Tip Edge", eyeTag: "Marbled Core",
+    desc: "ชิ้นเนื้อรูปสามเหลี่ยมบริเวณสะโพกที่มีลายไขมันแทรกสวยและนุ่มกว่าส่วนสะโพกทั่วไป"
+  },
+  {
+    id: "uchimomo", zone: "round", zoneText: "โซน: สะโพกบน (Round / モモ)",
+    jp: "ウチモモ (Uchimomo)", th: "สะโพกใน / อุจิโมโมะ", intl: "Top Round / Inside Round", mb: "MB 4-6",
+    tenderness: "★★★☆☆", marbling: "★★☆☆☆", flavor: "★★★★☆", temp: "55–62°C",
+    pos: [1.00, 0.12, 0.24], scale: [0.40, 0.22, 0.22], rot: [0, 0, -0.08],
+    capTag: "Inner Lean", eyeTag: "Inside Round",
+    desc: "เนื้อสะโพกด้านในที่มีไขมันน้อย เนื้อแดงแน่น เหมาะกับหั่นบางชาบู สุกี้ยากี้ หรือโรสต์บีฟ"
+  },
+  {
+    id: "shinkei", zone: "round", zoneText: "โซน: สะโพกบน (Round / モモ)",
+    jp: "シンケイ (Shinkei)", th: "ชินเค / สะโพกส่วนในลึก", intl: "Inner Round Cut", mb: "MB 5-7",
+    tenderness: "★★★☆☆", marbling: "★★★☆☆", flavor: "★★★★☆", temp: "55–60°C",
+    pos: [0.96, 0.02, 0.22], scale: [0.32, 0.18, 0.20], rot: [0, 0, -0.10],
+    capTag: "Seam Line", eyeTag: "Deep Round",
+    desc: "ชิ้นส่วนย่อยของสะโพกในที่นุ่มและรสละมุน เหมาะกับสไลด์หรือย่างระดับมีเดียมแรร์"
+  },
+  {
+    id: "sotomomo", zone: "round", zoneText: "โซน: สะโพกบน (Round / モモ)",
+    jp: "ソトモモ (Sotomomo)", th: "สะโพกนอก / โซโตโมโมะ", intl: "Bottom Round / Outside Round", mb: "MB 3-5",
+    tenderness: "★★☆☆☆", marbling: "★★☆☆☆", flavor: "★★★★☆", temp: "60–75°C",
+    pos: [1.06, -0.08, 0.26], scale: [0.40, 0.20, 0.22], rot: [0, 0, -0.14],
+    capTag: "Tougher Edge", eyeTag: "Outside Round",
+    desc: "สะโพกด้านนอกที่เส้นใยกล้ามเนื้อค่อนข้างแน่น เหมาะกับการสไลด์บางมาก ตุ๋น หรือทำเนื้อแห้ง"
+  },
+  {
+    id: "habaki", zone: "round", zoneText: "โซน: สะโพกบน (Round / モモ)",
+    jp: "ハバキ (Habaki)", th: "ฮาบากิ / ช่วงน่องเชื่อมสะโพก", intl: "Heel / Shank-End Round", mb: "MB 3-5",
+    tenderness: "★★☆☆☆", marbling: "★★☆☆☆", flavor: "★★★★★", temp: "75–92°C",
+    pos: [1.08, -0.34, 0.24], scale: [0.34, 0.22, 0.18], rot: [0, 0, -0.06],
+    capTag: "Sinew Layer", eyeTag: "Shank Muscle",
+    desc: "กล้ามเนื้อบริเวณรอยต่อสะโพกกับขาหลัง มีคอลลาเจนสูง เหมาะกับตุ๋นไฟอ่อนให้นุ่มเปื่อย"
+  },
+
+  // 32-39: ท้อง & อก (Plate & Brisket / バラ)
+  {
+    id: "sankaku_bara", zone: "plate", zoneText: "โซน: ท้อง & อก (Plate & Brisket / バラ)",
+    jp: "三角バラ・特上カルビ (Sankaku Bara)", th: "ซันคาคุบาระ / คารูบิคัดพิเศษ", intl: "Triangle Short Rib (FHK)", mb: "MB 9-11",
+    tenderness: "★★★★★", marbling: "★★★★★", flavor: "★★★★★", temp: "54–58°C",
+    pos: [-0.36, -0.26, 0.44], scale: [0.44, 0.18, 0.24], rot: [0, 0, -0.16],
+    capTag: "Rich Marbling", eyeTag: "Triangle Rib",
+    desc: "ส่วนปลายของซี่โครงที่เชื่อมกับท้อง มีลายไขมันแทรกสลับเนื้อละเอียดระดับสูงสุด นุ่มฉ่ำมาก"
+  },
+  {
+    id: "tomobara", zone: "plate", zoneText: "โซน: ท้อง & อก (Plate & Brisket / バラ)",
+    jp: "トモバラ (Tomobara)", th: "โทโมบาระ / ท้องส่วนหลัง", intl: "Short Plate / Flank Plate", mb: "MB 6-8",
+    tenderness: "★★★☆☆", marbling: "★★★★☆", flavor: "★★★★★", temp: "60–75°C",
+    pos: [0.02, -0.34, 0.38], scale: [0.54, 0.18, 0.24], rot: [0, 0, -0.06],
+    capTag: "Plate Fat", eyeTag: "Flank Layer",
+    desc: "เนื้อท้องช่วงท้ายที่มีชั้นไขมันสลับกล้ามเนื้อชัดเจน รสเข้มข้น เหมาะกับข้าวหน้าเนื้อ สุกี้ยากี้ หรือย่าง"
+  },
+  {
+    id: "maebara", zone: "plate", zoneText: "โซน: ท้อง & อก (Plate & Brisket / バラ)",
+    jp: "マエバラ (Maebara)", th: "มาเอะบาระ / ท้องส่วนหน้า", intl: "Navel / Front Plate", mb: "MB 6-8",
+    tenderness: "★★★☆☆", marbling: "★★★★☆", flavor: "★★★★★", temp: "60–75°C",
+    pos: [-0.46, -0.36, 0.38], scale: [0.48, 0.18, 0.22], rot: [0, 0, -0.10],
+    capTag: "Front Belly", eyeTag: "Plate Layer",
+    desc: "เนื้อท้องส่วนหน้าติดกับหน้าอก รสหวานมันและกลิ่นเนื้อเข้มข้น ใช้ดีในเมนูสไลด์และอาหารตุ๋น"
+  },
+  {
+    id: "brisket", zone: "plate", zoneText: "โซน: ท้อง & อก (Plate & Brisket / バラ)",
+    jp: "ブリスケ・カタバラ (Brisket)", th: "บริสเก็ต / เนื้ออกวัว", intl: "Beef Brisket (Pectorals)", mb: "MB 5-8",
+    tenderness: "★★★☆☆", marbling: "★★★★☆", flavor: "★★★★★", temp: "70–92°C",
+    pos: [-0.66, -0.34, 0.34], scale: [0.46, 0.20, 0.24], rot: [0, 0, -0.12],
+    capTag: "Deckle Fat", eyeTag: "Pectoral Core",
+    desc: "กล้ามเนื้อหน้าอกที่มีชั้นไขมันแทรกหนา เมื่อรมควันหรือตุ๋นไฟอ่อนนานๆ จะนุ่มฉ่ำหอมมาก"
+  },
+  {
+    id: "harami", zone: "plate", zoneText: "โซน: ท้อง & อก (Plate & Brisket / バラ)",
+    jp: "ハラミ (Harami)", th: "ฮารามิ / เนื้อกระบังลม", intl: "Hanger Steak / Skirt (Diaphragm)", mb: "MB 6-8",
+    tenderness: "★★★★☆", marbling: "★★★★☆", flavor: "★★★★★", temp: "55–59°C",
+    pos: [0.06, -0.16, 0.26], scale: [0.46, 0.15, 0.20], rot: [0, 0, -0.05],
+    capTag: "Membrane Trim", eyeTag: "Diaphragm Fiber",
+    desc: "กล้ามเนื้อกระบังลมที่ให้รสชาติและเทกซ์เจอร์คล้ายเนื้อแดงแต่มีความฉ่ำนุ่มเป็นเอกลักษณ์ ยอดฮิตในร้านปิ้งย่าง"
+  },
+  {
+    id: "sagari", zone: "plate", zoneText: "โซน: ท้อง & อก (Plate & Brisket / バラ)",
+    jp: "サガリ (Sagari)", th: "ซาการิ / กระบังลมส่วนห้อย", intl: "Hanging Tender / Diaphragm Pillar", mb: "MB 6-8",
+    tenderness: "★★★★☆", marbling: "★★★☆☆", flavor: "★★★★★", temp: "55–59°C",
+    pos: [0.20, -0.18, 0.22], scale: [0.36, 0.14, 0.18], rot: [0, 0, -0.04],
+    capTag: "Outer Trim", eyeTag: "Sagari Core",
+    desc: "ส่วนที่ห้อยยึดกับกระบังลม มีเส้นใยละเอียดและนุ่มฉ่ำ รสเนื้อชัด เหมาะกับย่างไฟกลาง-แรง"
+  },
+  {
+    id: "franken", zone: "plate", zoneText: "โซน: ท้อง & อก (Plate & Brisket / バラ)",
+    jp: "フランク (Frank)", th: "แฟรงก์ / ชายท้อง", intl: "Flank Steak (Rectus Abdominis)", mb: "MB 4-6",
+    tenderness: "★★★☆☆", marbling: "★★★☆☆", flavor: "★★★★☆", temp: "56–60°C",
+    pos: [0.36, -0.28, 0.34], scale: [0.44, 0.16, 0.20], rot: [0, 0, -0.06],
+    capTag: "Flank Grain", eyeTag: "Abdominal Cut",
+    desc: "กล้ามเนื้อหน้าท้องตอนล่าง เส้นใยยาวเห็นชัด ควรหั่นขวางเส้นใยเสมอหลังปรุงสุกเพื่อความนุ่ม"
+  },
+  {
+    id: "kawarabara", zone: "plate", zoneText: "โซน: ท้อง & อก (Plate & Brisket / バラ)",
+    jp: "カワラバラ (Kawarabara)", th: "คาวาระบาระ / ท้องชั้นนอก", intl: "Outer Belly / Flank Trim", mb: "MB 4-6",
+    tenderness: "★★★☆☆", marbling: "★★★☆☆", flavor: "★★★★☆", temp: "60–75°C",
+    pos: [0.16, -0.40, 0.36], scale: [0.40, 0.14, 0.20], rot: [0, 0, -0.08],
+    capTag: "Belly Skin", eyeTag: "Outer Belly",
+    desc: "ชิ้นส่วนท้องชั้นนอกที่ให้รสเนื้อเข้มข้น เหมาะสำหรับสไลด์ผัด ย่าง หรือตุ๋นปรุงรส"
+  },
+
+  // 40-43: น่อง & หาง (Shank & Tail / スネ・テール)
+  {
+    id: "mae_sune", zone: "shank", zoneText: "โซน: น่อง & หาง (Shank & Tail / スネ・テール)",
+    jp: "前スネ (Mae-sune)", th: "น่องขาหน้า", intl: "Fore Shank", mb: "MB 2-4",
+    tenderness: "★★☆☆☆", marbling: "★★☆☆☆", flavor: "★★★★★", temp: "80–95°C",
+    pos: [-0.94, -0.58, 0.28], scale: [0.22, 0.34, 0.20], rot: [0, 0, 0.05],
+    capTag: "Tendon Sheath", eyeTag: "Fore Shank Core",
+    desc: "กล้ามเนื้อน่องหน้าที่มีเอ็นและเจลาตินแทรกหนาแน่น เมื่อตุ๋นไฟอ่อนนาน 3-4 ชั่วโมงจะนุ่มหนึบน้ำซุปเข้มข้น"
+  },
+  {
+    id: "tomo_sune", zone: "shank", zoneText: "โซน: น่อง & หาง (Shank & Tail / スネ・テール)",
+    jp: "トモスネ (Tomo-sune)", th: "น่องลาย / น่องขาหลัง", intl: "Hind Shank (Ossobuco)", mb: "MB 3-5",
+    tenderness: "★★☆☆☆", marbling: "★★☆☆☆", flavor: "★★★★★", temp: "80–95°C",
+    pos: [1.06, -0.58, 0.26], scale: [0.24, 0.36, 0.22], rot: [0, 0, -0.04],
+    capTag: "Silver Sinew", eyeTag: "Shank Marbling",
+    desc: "น่องลายขาหลังที่มีเส้นเอ็นแทรกเป็นลวดลายสวยงาม นิยมหั่นขวางทำ Ossobuco หรือตุ๋นเนื้อเปื่อย"
+  },
+  {
+    id: "suji", zone: "shank", zoneText: "โซน: น่อง & หาง (Shank & Tail / スネ・テール)",
+    jp: "牛スジ (Gyu-suji)", th: "เอ็นแก้ว / เอ็นเนื้อวัว", intl: "Beef Tendon & Trim", mb: "Collagen",
+    tenderness: "★☆☆☆☆", marbling: "★☆☆☆☆", flavor: "★★★★★", temp: "85–98°C",
+    pos: [0.96, -0.68, 0.14], scale: [0.20, 0.26, 0.16], rot: [0, 0, 0.08],
+    capTag: "Pure Collagen", eyeTag: "Gelatin Fiber",
+    desc: "เอ็นและพังผืดที่อุดมด้วยคอลลาเจน เปลี่ยนเป็นเจลาตินนุ่มเด้งเมื่อเคี่ยวในโอเด้ง แกงกะหรี่ หรือซุปเนื้อ"
+  },
+  {
+    id: "oxtail", zone: "shank", zoneText: "โซน: น่อง & หาง (Shank & Tail / スネ・テール)",
+    jp: "テール (Tail)", th: "หางวัว", intl: "Oxtail", mb: "MB 4-6",
+    tenderness: "★★☆☆☆", marbling: "★★★☆☆", flavor: "★★★★★", temp: "85–96°C",
+    pos: [1.28, -0.05, 0.0], scale: [0.22, 0.42, 0.16], rot: [0, 0, -0.22],
+    capTag: "Tail Bone", eyeTag: "Marrow & Meat",
+    desc: "ข้อกระดูกหางที่มีเนื้อและไขมันหุ้มรอบ ให้รสอูมามิและเจลาตินเข้มข้นสูงมากสำหรับซุปหางวัวและสตูว์"
+  },
+
+  // 44-48: เครื่องใน (Horumon / ホルモン)
+  {
+    id: "mino", zone: "horumon", zoneText: "โซน: เครื่องใน (Horumon / ホルモン)",
+    jp: "ミノ・上ミノ (Mino)", th: "ผ้าขี้ริ้วหนา / กระเพาะผ้าขี้ริ้วส่วนหนา", intl: "Rumen Pillar (1st Stomach)", mb: "Offal",
+    tenderness: "★★★☆☆", marbling: "★☆☆☆☆", flavor: "★★★☆☆", temp: "65–75°C",
+    pos: [-0.30, -0.18, -0.08], scale: [0.30, 0.22, 0.24], rot: [0, 0, 0.0],
+    capTag: "Crisp Cut", eyeTag: "Thick Rumen",
+    desc: "กระเพาะส่วนที่ 1 เนื้อหนาขาวกรอบคล้ายหอยเชลล์ บั้งเป็นตารางก่อนย่างเพื่อให้สุกทั่วและซึมซอสได้ดี"
+  },
+  {
+    id: "hachinosu", zone: "horumon", zoneText: "โซน: เครื่องใน (Horumon / ホルモン)",
+    jp: "ハチノス (Hachinosu)", th: "กระเพาะรังผึ้ง", intl: "Honeycomb Tripe (2nd Stomach)", mb: "Offal",
+    tenderness: "★★★☆☆", marbling: "★☆☆☆☆", flavor: "★★★★☆", temp: "75–90°C",
+    pos: [-0.46, -0.22, -0.10], scale: [0.24, 0.18, 0.20], rot: [0, 0, 0.05],
+    capTag: "Honeycomb", eyeTag: "Tripe Pocket",
+    desc: "กระเพาะส่วนที่ 2 ผิวเป็นช่องรังผึ้งช่วยอุ้มน้ำซุปและซอสได้ดีมาก นิยมตุ๋นพะโล้ ตุ๋นยาจีน หรือย่างซอสมิโซะ"
+  },
+  {
+    id: "senmai", zone: "horumon", zoneText: "โซน: เครื่องใน (Horumon / ホルモン)",
+    jp: "センマイ (Senmai)", th: "ผ้าขี้ริ้วกลีบ", intl: "Book Tripe / Omasum (3rd Stomach)", mb: "Offal",
+    tenderness: "★★★★☆", marbling: "★☆☆☆☆", flavor: "★★★☆☆", temp: "60–70°C",
+    pos: [-0.12, -0.24, -0.12], scale: [0.24, 0.18, 0.20], rot: [0, 0, -0.05],
+    capTag: "Leaf Folds", eyeTag: "Crisp Tripe",
+    desc: "กระเพาะส่วนที่ 3 เรียงซ้อนเป็นกลีบใบไม้ กรุบกรอบสดชื่น ไขมันต่ำ นิยมลวกจิ้มหรือย่างเร็วๆ"
+  },
+  {
+    id: "shimacho", zone: "horumon", zoneText: "โซน: เครื่องใน (Horumon / ホルモン)",
+    jp: "シマチョウ・テッチャン (Shimacho)", th: "ไส้ใหญ่ลาย / ชิมาโจ", intl: "Large Intestine", mb: "Offal Fat",
+    tenderness: "★★★☆☆", marbling: "★★★★★", flavor: "★★★★★", temp: "70–80°C",
+    pos: [0.24, -0.24, -0.12], scale: [0.34, 0.16, 0.20], rot: [0, 0, 0.04],
+    capTag: "Strip Fat", eyeTag: "Chewy Skin",
+    desc: "ไส้ใหญ่ที่มีชั้นไขมันหวานฉ่ำด้านหนึ่งและหนังหนึบกรอบอีกด้าน ย่างด้านหนังก่อนแล้วค่อยพลิกด้านไขมัน"
+  },
+  {
+    id: "marucho", zone: "horumon", zoneText: "โซน: เครื่องใน (Horumon / ホルモン)",
+    jp: "マルチョウ・コプチャン (Marucho)", th: "ไส้อ่อนวัว / มารุโจ", intl: "Small Intestine", mb: "Offal Fat",
+    tenderness: "★★★★☆", marbling: "★★★★★", flavor: "★★★★★", temp: "70–80°C",
+    pos: [0.06, -0.28, -0.10], scale: [0.30, 0.15, 0.18], rot: [0, 0, -0.04],
+    capTag: "Tube Casing", eyeTag: "Juicy Marrow",
+    desc: "ไส้เล็กที่กลับด้านเอาไขมันไว้ข้างในเป็นท่อกลม เมื่อย่างจนผิวตึงจะกักเก็บความฉ่ำหวานไว้ด้านใน"
+  }
+];
+
+// PWA Service Worker & Install Hook
+let deferredInstallPrompt = null;
+const pwaBadge = document.getElementById("pwaBadge");
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => {
+        pwaBadge.textContent = "PWA Offline Ready";
+        pwaBadge.classList.add("ready");
+      })
+      .catch(() => {
+        pwaBadge.textContent = "PWA Web Mode";
+      });
+  });
+}
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  pwaBadge.textContent = "📲 ติดตั้งแอป";
+  pwaBadge.classList.add("ready");
+});
+
+pwaBadge.addEventListener("click", async () => {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    pwaBadge.textContent = "PWA Installed";
+  }
+});
+
+const state = {
+  sys: "jp",
+  zone: "all",
+  selectedId: "ribu_kaburi",
+  showBones: true,
+  spin360: false,
+  splitView: false,
+  deepOpen: false
+};
+
+document.getElementById("cutCountSub").textContent = `Anatomical X-Ray • ${CUTS.length} Cuts`;
+
+// Three.js Setup
+const host = document.getElementById("threeHost");
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+  38,
+  host.clientWidth / host.clientHeight,
+  0.1,
+  100
+);
+camera.position.set(-0.55, 0.45, 4.35);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(host.clientWidth, host.clientHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+host.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.minDistance = 2.4;
+controls.maxDistance = 7.2;
+controls.target.set(-0.12, 0.02, 0);
+
+const hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x0b1322, 1.05);
+scene.add(hemiLight);
+
+const keyLight = new THREE.DirectionalLight(0xe0f2fe, 1.9);
+keyLight.position.set(2.8, 4.2, 3.6);
+scene.add(keyLight);
+
+const rimLight = new THREE.DirectionalLight(0xf59e0b, 1.25);
+rimLight.position.set(-3.2, 1.8, -2.5);
+scene.add(rimLight);
+
+const rootGroup = new THREE.Group();
+scene.add(rootGroup);
+
+const skeletonGroup = new THREE.Group();
+const muscleGroup = new THREE.Group();
+rootGroup.add(skeletonGroup);
+rootGroup.add(muscleGroup);
+
+// Translucent X-Ray Body Shell
+const shellGeo = new THREE.CapsuleGeometry(0.68, 1.65, 10, 20);
+shellGeo.rotateZ(Math.PI / 2);
+shellGeo.scale(1.18, 0.92, 0.72);
+const shellMat = new THREE.MeshPhysicalMaterial({
+  color: 0x2563eb,
+  transparent: true,
+  opacity: 0.14,
+  roughness: 0.25,
+  metalness: 0.05,
+  depthWrite: false
+});
+const bodyShell = new THREE.Mesh(shellGeo, shellMat);
+bodyShell.position.set(0.02, 0.06, 0);
+skeletonGroup.add(bodyShell);
+
+const headGeo = new THREE.CapsuleGeometry(0.24, 0.42, 8, 14);
+headGeo.rotateZ(Math.PI / 2.65);
+const headMesh = new THREE.Mesh(headGeo, shellMat);
+headMesh.position.set(-1.35, -0.05, 0);
+skeletonGroup.add(headMesh);
+
+// 3D Skeleton Bones
+const boneMat = new THREE.MeshStandardMaterial({
+  color: 0xe2e8f0,
+  emissive: 0x38bdf8,
+  emissiveIntensity: 0.16,
+  roughness: 0.35,
+  metalness: 0.1
+});
+
+const spineCurvePts = [];
+for (let i = 0; i <= 20; i++) {
+  const t = i / 20;
+  const x = -1.18 + t * 2.38;
+  const y = 0.36 + Math.sin(t * Math.PI) * 0.11 - (t > 0.78 ? (t - 0.78) * 0.52 : 0);
+  spineCurvePts.push(new THREE.Vector3(x, y, 0));
+}
+const spineCurve = new THREE.CatmullRomCurve3(spineCurvePts);
+skeletonGroup.add(new THREE.Mesh(new THREE.TubeGeometry(spineCurve, 32, 0.055, 10, false), boneMat));
+
+for (let i = 0; i <= 18; i++) {
+  const pt = spineCurve.getPoint(i / 18);
+  const vert = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.11, 0.13), boneMat);
+  vert.position.copy(pt);
+  skeletonGroup.add(vert);
+}
+
+for (let r = 0; r < 12; r++) {
+  const rt = r / 11;
+  const rx = -0.78 + rt * 0.78;
+  const rDepth = 0.46 * Math.sin((0.18 + rt * 0.78) * Math.PI);
+  const rDrop = 0.56 + Math.sin(rt * Math.PI) * 0.28;
+
+  [-1, 1].forEach(side => {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(rx, 0.38, side * 0.08),
+      new THREE.Vector3(rx + 0.04, 0.38 - rDrop * 0.55, side * rDepth),
+      new THREE.Vector3(rx - 0.05, 0.38 - rDrop, side * (rDepth * 0.62))
+    ]);
+    skeletonGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.024, 8, false), boneMat));
+  });
+}
+
+function addLimb(xTop, zSide) {
+  const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.045, 0.56, 10), boneMat);
+  upper.position.set(xTop, -0.22, zSide);
+  upper.rotation.z = 0.08;
+  skeletonGroup.add(upper);
+
+  const lower = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.032, 0.56, 10), boneMat);
+  lower.position.set(xTop + 0.03, -0.72, zSide);
+  skeletonGroup.add(lower);
+}
+
+addLimb(-0.95, 0.26);
+addLimb(-0.95, -0.26);
+addLimb(1.06, 0.25);
+addLimb(1.06, -0.25);
+
+[-1, 1].forEach(side => {
+  const hCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-1.16, 0.24, side * 0.09),
+    new THREE.Vector3(-1.32, 0.44, side * 0.16),
+    new THREE.Vector3(-1.46, 0.50, side * 0.14)
+  ]);
+  skeletonGroup.add(new THREE.Mesh(new THREE.TubeGeometry(hCurve, 12, 0.022, 8, false), boneMat));
+});
+
+// 3D Muscle & Offal Meshes for all 48 cuts
+const cutMeshes = new Map();
+const pickables = [];
+
+CUTS.forEach(cut => {
+  const geo = new THREE.SphereGeometry(0.5, 20, 14);
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0x38bdf8,
+    emissive: 0x0284c7,
+    emissiveIntensity: 0.2,
+    roughness: 0.32,
+    metalness: 0.08,
+    transparent: true,
+    opacity: 0.45
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(...cut.pos);
+  mesh.scale.set(...cut.scale);
+  mesh.rotation.set(...cut.rot);
+  mesh.userData.cutId = cut.id;
+
+  muscleGroup.add(mesh);
+  cutMeshes.set(cut.id, mesh);
+  pickables.push(mesh);
+});
+
+function update3DAppearance() {
+  skeletonGroup.visible = state.showBones;
+  const activeCut = CUTS.find(c => c.id === state.selectedId) || CUTS[0];
+
+  CUTS.forEach(cut => {
+    const mesh = cutMeshes.get(cut.id);
+    if (!mesh) return;
+    const isSelected = cut.id === state.selectedId;
+    const isMatched = state.zone === "all" || cut.zone === state.zone;
+
+    if (state.splitView) {
+      mesh.visible = isSelected;
+      if (isSelected) {
+        mesh.position.set(0, 0.04, 0.2);
+        mesh.scale.set(
+          Math.max(0.36, cut.scale[0] * 1.45),
+          Math.max(0.24, cut.scale[1] * 1.45),
+          Math.max(0.28, cut.scale[2] * 1.45)
+        );
+        mesh.material.color.setHex(0xf97316);
+        mesh.material.emissive.setHex(0xea580c);
+        mesh.material.emissiveIntensity = 0.65;
+        mesh.material.opacity = 0.96;
+      }
+      return;
+    }
+
+    mesh.visible = true;
+    mesh.position.set(...cut.pos);
+    mesh.scale.set(...cut.scale);
+
+    if (isSelected) {
+      mesh.material.color.setHex(0xfb923c);
+      mesh.material.emissive.setHex(0xf59e0b);
+      mesh.material.emissiveIntensity = 0.72;
+      mesh.material.opacity = 0.92;
+    } else if (isMatched) {
+      mesh.material.color.setHex(state.zone === "all" ? 0x38bdf8 : 0xf59e0b);
+      mesh.material.emissive.setHex(state.zone === "all" ? 0x0ea5e9 : 0xd97706);
+      mesh.material.emissiveIntensity = state.zone === "all" ? 0.22 : 0.42;
+      mesh.material.opacity = state.zone === "all" ? 0.42 : 0.68;
+    } else {
+      mesh.material.color.setHex(0x64748b);
+      mesh.material.emissive.setHex(0x1e293b);
+      mesh.material.emissiveIntensity = 0.1;
+      mesh.material.opacity = 0.15;
+    }
+  });
+
+  document.getElementById("viewHint").textContent = state.splitView
+    ? `โหมดผ่าครึ่งเนื้อใน 3D: ${activeCut.th}`
+    : "Three.js 3D • ลากหมุน / ซูม / แตะโซน";
+}
+
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let downX = 0, downY = 0;
+
+renderer.domElement.addEventListener("pointerdown", e => {
+  downX = e.clientX;
+  downY = e.clientY;
+});
+
+renderer.domElement.addEventListener("pointerup", e => {
+  if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(pickables, false);
+  if (hits.length > 0 && hits[0].object.visible) {
+    state.selectedId = hits[0].object.userData.cutId;
+    renderDetail();
+  }
+});
+
+function resizeMiniCanvases() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  ["trimCanvas", "sliceCanvas"].forEach(id => {
+    const c = document.getElementById(id);
+    const r = c.getBoundingClientRect();
+    c.width = Math.max(1, Math.floor(r.width * dpr));
+    c.height = Math.max(1, Math.floor(r.height * dpr));
+    c.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
+  });
+}
+
+function drawDualViews() {
+  const cut = CUTS.find(c => c.id === state.selectedId) || CUTS[0];
+
+  const tc = document.getElementById("trimCanvas");
+  const tctx = tc.getContext("2d");
+  const tw = tc.getBoundingClientRect().width;
+  const th = tc.getBoundingClientRect().height;
+  tctx.clearRect(0, 0, tw, th);
+  tctx.fillStyle = "#101724";
+  tctx.fillRect(0, 0, tw, th);
+
+  tctx.save();
+  tctx.translate(tw * 0.5, th * 0.56);
+  const mg = tctx.createLinearGradient(-46, -24, 46, 24);
+  if (cut.zone === "horumon") {
+    mg.addColorStop(0, "#f8fafc");
+    mg.addColorStop(0.55, "#fed7aa");
+    mg.addColorStop(1, "#fdba74");
+  } else {
+    mg.addColorStop(0, "#be123c");
+    mg.addColorStop(0.55, "#e11d48");
+    mg.addColorStop(1, "#881337");
+  }
+  tctx.fillStyle = mg;
+  tctx.strokeStyle = cut.zone === "horumon" ? "#fb923c" : "#fda4af";
+  tctx.lineWidth = 1.2;
+  tctx.beginPath();
+  tctx.roundRect(-46, -21, 92, 42, 12);
+  tctx.fill();
+  tctx.stroke();
+
+  tctx.fillStyle = "#fef3c7";
+  tctx.beginPath();
+  tctx.roundRect(-44, -21, 88, 9, [11, 11, 2, 2]);
+  tctx.fill();
+
+  tctx.strokeStyle = "rgba(254, 243, 199, 0.55)";
+  tctx.lineWidth = 1.2;
+  for (let i = -2; i <= 2; i++) {
+    tctx.beginPath();
+    tctx.moveTo(-32, i * 5 + 3);
+    tctx.quadraticCurveTo(0, i * 4 - 2, 32, i * 5 + 3);
+    tctx.stroke();
+  }
+  tctx.restore();
+
+  const sc = document.getElementById("sliceCanvas");
+  const sctx = sc.getContext("2d");
+  const sw = sc.getBoundingClientRect().width;
+  const sh = sc.getBoundingClientRect().height;
+  sctx.clearRect(0, 0, sw, sh);
+  sctx.fillStyle = "#0b1220";
+  sctx.fillRect(0, 0, sw, sh);
+
+  const mcx = sw * 0.38;
+  const mcy = sh * 0.58;
+
+  sctx.save();
+  sctx.fillStyle = cut.zone === "horumon" ? "#fdba74" : "#9f1239";
+  sctx.strokeStyle = "#fbbf24";
+  sctx.lineWidth = 1.3;
+  sctx.beginPath();
+  sctx.ellipse(mcx, mcy - 10, 28, 12, -0.14, 0, Math.PI * 2);
+  sctx.fill();
+  sctx.stroke();
+
+  sctx.fillStyle = cut.zone === "horumon" ? "#fef3c7" : "#e11d48";
+  sctx.strokeStyle = "#38bdf8";
+  sctx.lineWidth = 1.3;
+  sctx.beginPath();
+  sctx.ellipse(mcx, mcy + 8, 27, 15, 0.08, 0, Math.PI * 2);
+  sctx.fill();
+  sctx.stroke();
+
+  sctx.strokeStyle = cut.zone === "horumon" ? "rgba(217, 119, 6, 0.55)" : "rgba(254, 249, 195, 0.75)";
+  sctx.lineWidth = 1;
+  for (let k = -15; k <= 15; k += 7.5) {
+    sctx.beginPath();
+    sctx.moveTo(mcx + k - 5, mcy + 2);
+    sctx.lineTo(mcx + k + 5, mcy + 12);
+    sctx.stroke();
+  }
+
+  sctx.font = "bold 8px sans-serif";
+  sctx.textAlign = "right";
+
+  sctx.fillStyle = "#fde68a";
+  sctx.beginPath();
+  sctx.moveTo(mcx + 18, mcy - 12);
+  sctx.lineTo(sw - 6, 15);
+  sctx.strokeStyle = "#fbbf24";
+  sctx.lineWidth = 1;
+  sctx.stroke();
+  sctx.fillText(cut.capTag, sw - 5, 11);
+
+  sctx.fillStyle = "#7dd3fc";
+  sctx.beginPath();
+  sctx.moveTo(mcx + 20, mcy + 9);
+  sctx.lineTo(sw - 6, sh - 15);
+  sctx.strokeStyle = "#38bdf8";
+  sctx.stroke();
+  sctx.fillText(cut.eyeTag, sw - 5, sh - 6);
+  sctx.restore();
+}
+
+function renderDetail() {
+  const cut = CUTS.find(c => c.id === state.selectedId) || CUTS[0];
+  const idx = CUTS.findIndex(c => c.id === cut.id) + 1;
+  const pill = document.getElementById("focusTag");
+  const sub = document.getElementById("focusSub");
+
+  if (state.sys === "jp") {
+    pill.firstChild.textContent = `โฟกัส: ${cut.jp.split(" ")[0]} (${cut.th}) • ${cut.mb}`;
+    sub.textContent = `สากล: ${cut.intl}`;
+  } else if (state.sys === "intl") {
+    pill.firstChild.textContent = `Focus: ${cut.intl} • ${cut.mb}`;
+    sub.textContent = `ญี่ปุ่น: ${cut.jp} (${cut.th})`;
+  } else {
+    pill.firstChild.textContent = `เทียบ 2 ระบบ: ${cut.th} • ${cut.mb}`;
+    sub.textContent = `${cut.jp} ↔ ${cut.intl}`;
+  }
+
+  document.getElementById("detailKicker").textContent = `${cut.zoneText} • #${idx}/${CUTS.length}`;
+  document.getElementById("detailTitle").textContent = `${cut.th} — ${cut.intl}`;
+  document.getElementById("detailSub").textContent = `JP: ${cut.jp} • INTL: ${cut.intl}`;
+  document.getElementById("mTenderness").textContent = cut.tenderness;
+  document.getElementById("mMarbling").textContent = cut.marbling;
+  document.getElementById("mFlavor").textContent = cut.flavor;
+  document.getElementById("mTemp").textContent = cut.temp;
+  document.getElementById("cutSelect").value = cut.id;
+
+  document.getElementById("deepBox").innerHTML =
+    `<strong>รายละเอียดชิ้นส่วน (#${idx} ${cut.th}):</strong><br>${cut.desc}<br><span style="color:#94a3b8;font-size:10.5px;">เกรด/หมวด: ${cut.mb} • อุณหภูมิแนะนำ: ${cut.temp}</span>`;
+
+  update3DAppearance();
+  drawDualViews();
+}
+
+function fillSelect() {
+  const sel = document.getElementById("cutSelect");
+  sel.innerHTML = "";
+  CUTS.forEach((c, i) => {
+    const opt = document.createElement("option");
+    opt.value = c.id;
+    opt.textContent = `${i + 1}. ${c.th} (${c.jp.split(" ")[0]})`;
+    sel.appendChild(opt);
+  });
+  sel.value = state.selectedId;
+}
+
+document.querySelectorAll(".sys-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".sys-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.sys = btn.dataset.sys;
+    renderDetail();
+  });
+});
+
+document.getElementById("skeletonBtn").addEventListener("click", e => {
+  state.showBones = !state.showBones;
+  e.currentTarget.classList.toggle("active", state.showBones);
+  update3DAppearance();
+});
+
+document.querySelectorAll(".cam-btn[data-cam]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".cam-btn[data-cam]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.spin360 = false;
+    document.getElementById("rotate360Btn").classList.remove("spinning");
+    const cam = btn.dataset.cam;
+    if (cam === "side") camera.position.set(-0.55, 0.45, 4.35);
+    if (cam === "top") camera.position.set(-0.2, 4.15, 1.35);
+    if (cam === "rear") camera.position.set(2.4, 0.55, -3.55);
+  });
+});
+
+document.getElementById("rotate360Btn").addEventListener("click", e => {
+  state.spin360 = !state.spin360;
+  e.currentTarget.classList.toggle("spinning", state.spin360);
+});
+
+document.querySelectorAll(".zone-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".zone-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.zone = btn.dataset.zone;
+    if (state.zone !== "all") {
+      const first = CUTS.find(c => c.zone === state.zone);
+      if (first) state.selectedId = first.id;
+    }
+    renderDetail();
+  });
+});
+
+document.getElementById("cutSelect").addEventListener("change", e => {
+  state.selectedId = e.target.value;
+  renderDetail();
+});
+
+document.getElementById("deepBtn").addEventListener("click", () => {
+  state.deepOpen = !state.deepOpen;
+  state.splitView = state.deepOpen;
+  document.getElementById("deepBox").classList.toggle("open", state.deepOpen);
+  update3DAppearance();
+});
+
+const modalBg = document.getElementById("modalBg");
+const modalTitle = document.getElementById("modalTitle");
+const modalContent = document.getElementById("modalContent");
+
+function openModal(title, html) {
+  modalTitle.textContent = title;
+  modalContent.innerHTML = html;
+  modalBg.classList.add("open");
+}
+
+document.getElementById("modalClose").addEventListener("click", () => {
+  modalBg.classList.remove("open");
+});
+
+document.getElementById("searchBtn").addEventListener("click", () => {
+  openModal(`ค้นหาชิ้นส่วนเนื้อวัว (${CUTS.length} ชิ้น)`, `
+    <input class="modal-input" id="qInput" placeholder="พิมพ์ชื่อไทย, ญี่ปุ่น หรือสากล..." />
+    <div id="qResults"></div>
+  `);
+  const paint = (q = "") => {
+    const s = q.trim().toLowerCase();
+    const rows = CUTS.filter(c =>
+      !s || c.th.toLowerCase().includes(s) || c.jp.toLowerCase().includes(s) || c.intl.toLowerCase().includes(s)
+    );
+    document.getElementById("qResults").innerHTML = rows.map(c => `
+      <div class="modal-item" data-id="${c.id}">
+        <div><strong>${c.th}</strong><br><small style="color:#94a3b8;">${c.jp} • ${c.intl}</small></div>
+        <span style="color:#fbbf24;font-weight:700;">${c.mb}</span>
+      </div>
+    `).join("");
+    document.querySelectorAll("[data-id]").forEach(el => {
+      el.addEventListener("click", () => {
+        state.selectedId = el.dataset.id;
+        renderDetail();
+        modalBg.classList.remove("open");
+      });
+    });
+  };
+  paint();
+  document.getElementById("qInput").addEventListener("input", e => paint(e.target.value));
+});
+
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const t = btn.dataset.tab;
+    if (t === "xray") return;
+    if (t === "catalog") {
+      openModal(`คลังชิ้นส่วนเนื้อวัว (${CUTS.length} ชิ้น)`, CUTS.map((c, idx) => `
+        <div class="modal-item" data-id="${c.id}">
+          <div><strong>${idx + 1}. ${c.th}</strong><br><small style="color:#94a3b8;">${c.zoneText}</small></div>
+          <span style="color:#38bdf8;font-weight:700;">${c.temp}</span>
+        </div>
+      `).join(""));
+      document.querySelectorAll("[data-id]").forEach(el => {
+        el.addEventListener("click", () => {
+          state.selectedId = el.dataset.id;
+          renderDetail();
+          modalBg.classList.remove("open");
+        });
+      });
+    } else if (t === "compare") {
+      openModal(`เทียบชื่อระบบญี่ปุ่น vs สากล (${CUTS.length} ชิ้น)`, CUTS.map((c, idx) => `
+        <div class="modal-item" style="cursor:default;">
+          <div>
+            <strong style="color:#fbbf24;">${idx + 1}. ${c.th}</strong><br>
+            <small>JP: ${c.jp}</small><br>
+            <small style="color:#93c5fd;">INTL: ${c.intl}</small>
+          </div>
+          <span>${c.mb}</span>
+        </div>
+      `).join(""));
+    } else if (t === "quiz") {
+      const target = CUTS[Math.floor(Math.random() * CUTS.length)];
+      const opts = [...CUTS].sort(() => 0.5 - Math.random()).slice(0, 3);
+      if (!opts.some(o => o.id === target.id)) opts[0] = target;
+      openModal(`ควิซทายชิ้นส่วน (${CUTS.length} ชิ้น)`, `
+        <p style="margin-top:0;font-size:12px;">ชิ้นส่วน <strong>${target.jp}</strong> (${target.intl}) คือชิ้นไหน?</p>
+        ${opts.map(o => `<div class="modal-item" data-ans="${o.id}"><span>${o.th}</span><span style="color:#94a3b8;">เลือก</span></div>`).join("")}
+        <div id="qAns" style="margin-top:8px;font-size:12px;"></div>
+      `);
+      document.querySelectorAll("[data-ans]").forEach(el => {
+        el.addEventListener("click", () => {
+          const box = document.getElementById("qAns");
+          if (el.dataset.ans === target.id) {
+            box.innerHTML = `<span style="color:#34d399;font-weight:700;">ถูกต้อง! ${target.th}</span>`;
+            state.selectedId = target.id;
+            renderDetail();
+          } else {
+            box.innerHTML = `<span style="color:#fb7185;">ยังไม่ถูก — เฉลยคือ ${target.th}</span>`;
+          }
+        });
+      });
+    }
+  });
+});
+
+window.addEventListener("resize", () => {
+  const w = host.clientWidth;
+  const h = host.clientHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+  resizeMiniCanvases();
+  drawDualViews();
+});
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+  if (state.spin360) {
+    rootGroup.rotation.y += 0.012;
+  }
+  const activeMesh = cutMeshes.get(state.selectedId);
+  if (activeMesh && activeMesh.visible) {
+    activeMesh.material.emissiveIntensity = 0.58 + 0.22 * Math.sin(t * 4.5);
+  }
+  controls.update();
+  const deg = Math.round(((rootGroup.rotation.y * 180) / Math.PI) % 360);
+  document.getElementById("yawLabel").textContent = `Yaw ${deg}°`;
+  renderer.render(scene, camera);
+}
+
+fillSelect();
+resizeMiniCanvases();
+renderDetail();
+animate();
+</script>
+</body>
+</html>
