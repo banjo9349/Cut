@@ -1,0 +1,26 @@
+{
+  "name": "Beef Cuts Master 3D v3.0 - Commercial Cuts & Anatomy Data",
+  "short_name": "Beef Cuts 3D",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0d11",
+  "theme_color": "#0b0d11",
+  "lang": "th",
+  "description": "48 commercial beef cuts with a separate anatomical-muscle relationship data layer. Current 3D cut proxies and procedural cross-sections are clearly identified as non-validated.",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
