@@ -1,18 +1,25 @@
 {
   "name": "Beef Cuts Master 3D",
   "short_name": "Beef Cuts 3D",
-  "description": "กายวิภาคและชิ้นส่วนเนื้อวัว 360° พร้อมคู่มือเนื้อวากิว",
-  "lang": "th",
+  "description": "Anatomical X-Ray & 48 Japanese/International Beef Cuts Reference",
   "start_url": "./index.html",
   "scope": "./",
-  
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0b0d11",
-  "theme_color": "#0b0d11",
+  "background_color": "#070b13",
+  "theme_color": "#070b13",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230d1422'/%3E%3Ccircle cx='96' cy='96' r='58' fill='%23f59e0b'/%3E%3Ctext x='96' y='112' font-size='64' text-anchor='middle' fill='%23070b13' font-family='sans-serif' font-weight='bold'%3E3D%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%230d1422'/%3E%3Ccircle cx='256' cy='256' r='160' fill='%23f59e0b'/%3E%3Ctext x='256' y='296' font-size='160' text-anchor='middle' fill='%23070b13' font-family='sans-serif' font-weight='bold'%3E3D%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }
