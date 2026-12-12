@@ -1,0 +1,3077 @@
+<!DOCTYPE html>
+<html lang="th" class="dark" translate="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="google" content="notranslate">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Beef Cuts Master 3D — Photorealistic Butcher Inspector</title>
+
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <meta name="theme-color" content="#090e14">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Beef Cuts 3D">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Three.js r128 & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <style>
+        :root {
+            --bg-app: #090e14;
+            --bg-surface: #111822;
+            --bg-card: #151e2b;
+            --bg-pill: #1a2433;
+            --border: #243244;
+            --border-light: #31435a;
+            --text-main: #f1f5f9;
+            --text-sub: #8b9bb0;
+            --red-primary: #b92b27;
+            --red-hover: #991b1b;
+            --red-glow: rgba(185, 43, 39, 0.35);
+            --amber: #e59c24;
+            --amber-light: #fbbf24;
+            --cyan: #38bdf8;
+            --orange: #ff7a2f;
+            --green: #22c55e;
+            --sat: env(safe-area-inset-top, 0px);
+            --sab: env(safe-area-inset-bottom, 0px);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: radial-gradient(circle at 50% 0%, #111b29 0%, var(--bg-app) 65%);
+            color: var(--text-main);
+            min-height: 100vh;
+            overscroll-behavior-y: none;
+            padding-top: calc(56px + var(--sat));
+            padding-bottom: calc(74px + var(--sab));
+        }
+
+        .font-jp { font-family: 'Noto Sans JP', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .app-shell {
+            width: 100%;
+            max-width: 512px;
+            margin: 0 auto;
+            padding: 10px 14px 16px;
+        }
+
+        /* Header */
+        .top-header {
+            position: fixed;
+            top: 0;
+            inset-x: 0;
+            z-index: 40;
+            background: rgba(9, 14, 20, 0.90);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
+            padding-top: var(--sat);
+        }
+
+        .top-header-inner {
+            max-width: 512px;
+            margin: 0 auto;
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .brand-box { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .brand-badge {
+            width: 34px; height: 34px; border-radius: 10px;
+            background: linear-gradient(135deg, var(--red-primary), #450a0a);
+            border: 1px solid #ef4444;
+            display: grid; place-items: center;
+            box-shadow: 0 4px 14px var(--red-glow);
+            flex-shrink: 0;
+        }
+        .brand-title { font-size: 14px; font-weight: 800; color: #fff; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .brand-sub { font-size: 10px; color: var(--amber-light); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .icon-btn {
+            width: 32px; height: 32px; border-radius: 10px;
+            background: var(--bg-surface); border: 1px solid var(--border);
+            color: #cbd5e1; display: grid; place-items: center; cursor: pointer;
+        }
+        .icon-btn:active { transform: scale(0.95); }
+
+        .install-btn {
+            height: 32px; padding: 0 10px; border-radius: 10px;
+            background: linear-gradient(180deg, #cf3530, var(--red-primary));
+            border: 1px solid #ef4444; color: #fff;
+            font-size: 11px; font-weight: 700;
+            display: inline-flex; align-items: center; gap: 5px;
+            box-shadow: 0 3px 12px var(--red-glow); cursor: pointer;
+        }
+        .install-btn:active { transform: scale(0.95); }
+
+        /* System Mode Switcher */
+        .mode-switch {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+            padding: 4px; background: var(--bg-surface);
+            border: 1px solid var(--border); border-radius: 12px;
+            margin-bottom: 10px;
+        }
+        .mode-btn {
+            border: none; background: transparent; color: var(--text-sub);
+            font-size: 11.5px; font-weight: 700; padding: 7px 6px;
+            border-radius: 9px; cursor: pointer; transition: all 0.15s ease;
+        }
+        .mode-btn.active {
+            background: var(--red-primary); color: #fff;
+            box-shadow: 0 2px 10px var(--red-glow);
+        }
+
+        /* 3D Viewport Card */
+        .viewport-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        #canvas-wrapper {
+            position: relative;
+            width: 100%;
+            height: 310px;
+            background: radial-gradient(circle at 50% 42%, #182b3e 0%, #0b131d 78%, #070b11 100%);
+            touch-action: none;
+            overflow: hidden;
+        }
+        @media (min-width: 640px) {
+            #canvas-wrapper { height: 355px; }
+        }
+        #canvas-wrapper canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .hud-top-left {
+            position: absolute; top: 10px; left: 10px; z-index: 10;
+            pointer-events: none;
+        }
+        .hud-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 5px 10px; border-radius: 999px;
+            background: rgba(9, 14, 20, 0.82); backdrop-filter: blur(8px);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            font-size: 10.5px; font-weight: 700; color: #e2e8f0;
+        }
+        .dot-green { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+        .dot-amber { width: 7px; height: 7px; border-radius: 50%; background: var(--amber-light); }
+
+        .reset-focus-btn {
+            position: absolute; top: 10px; right: 10px; z-index: 10;
+            padding: 5px 10px; border-radius: 999px;
+            background: linear-gradient(180deg, #f0a830, #d48817);
+            border: none; color: #111827; font-size: 10.5px; font-weight: 800;
+            display: inline-flex; align-items: center; gap: 4px;
+            box-shadow: 0 4px 12px rgba(229, 156, 36, 0.35); cursor: pointer;
+        }
+
+        .hud-bottom-bar {
+            position: absolute; bottom: 8px; inset-x: 8px; z-index: 10;
+            display: flex; align-items: center; justify-content: space-between; gap: 6px;
+            pointer-events: none;
+        }
+        .cam-presets {
+            display: flex; align-items: center; gap: 4px;
+            overflow-x: auto; pointer-events: auto;
+        }
+        .cam-btn {
+            padding: 5px 8px; border-radius: 8px;
+            background: rgba(11, 18, 28, 0.86); backdrop-filter: blur(6px);
+            border: 1px solid var(--border-light); color: #e2e8f0;
+            font-size: 10px; font-weight: 600; cursor: pointer; white-space: nowrap;
+        }
+        .autorotate-btn {
+            pointer-events: auto; shrink: 0;
+            padding: 5px 9px; border-radius: 8px;
+            background: rgba(11, 18, 28, 0.88);
+            border: 1px solid rgba(229, 156, 36, 0.45);
+            color: var(--amber-light); font-size: 10px; font-weight: 700;
+            display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+        }
+        .autorotate-btn.is-active {
+            background: var(--amber); color: #090e14; border-color: var(--amber-light);
+        }
+
+        /* Marbling HUD Bar */
+        .mb-hud-bar {
+            padding: 8px 10px; background: rgba(9, 14, 20, 0.94);
+            border-top: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        }
+        .mb-hud-label {
+            font-size: 10.5px; font-weight: 800; color: var(--amber-light);
+            display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+        }
+        .mb-hud-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; flex: 1; }
+        .hud-mb-btn {
+            padding: 5px 4px; border-radius: 8px;
+            border: 1px solid var(--border); background: var(--bg-pill);
+            color: var(--text-sub); font-size: 10px; font-weight: 700; cursor: pointer;
+        }
+        .hud-mb-btn.active {
+            border-color: var(--amber-light); background: rgba(229, 156, 36, 0.24);
+            color: #fde68a; font-weight: 800;
+        }
+
+        /* Zone Strip */
+        .zone-strip-wrap {
+            padding: 8px 10px; background: rgba(21, 30, 43, 0.88);
+            border-top: 1px solid var(--border);
+        }
+        .zone-strip { display: flex; align-items: center; gap: 6px; overflow-x: auto; }
+        .zone-pill {
+            flex-shrink: 0; padding: 6px 11px; border-radius: 10px;
+            font-size: 11px; font-weight: 700; cursor: pointer;
+            background: var(--bg-pill); color: var(--text-sub); border: 1px solid var(--border);
+        }
+        .zone-pill.active {
+            background: linear-gradient(180deg, #f0a830, #d48817);
+            color: #090e14; border-color: var(--amber-light);
+        }
+
+        /* Cards & Lists */
+        .surface-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 16px; padding: 14px; margin-top: 10px;
+        }
+        .focus-banner {
+            background: linear-gradient(145deg, rgba(153, 27, 27, 0.34) 0%, var(--bg-card) 60%);
+            border: 1px solid rgba(229, 156, 36, 0.55);
+            border-radius: 16px; padding: 14px; margin-top: 10px;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+        }
+        .cut-row-card {
+            background: var(--bg-surface); border: 1px solid var(--border);
+            border-radius: 14px; padding: 11px 12px; cursor: pointer;
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+        .cut-row-card:hover { background: var(--bg-card); border-color: var(--border-light); }
+        .cut-row-card.selected { background: rgba(229, 156, 36, 0.14); border-color: var(--amber-light); }
+
+        .btn-amber-cta {
+            padding: 7px 11px; border-radius: 10px;
+            background: linear-gradient(180deg, #f0a830, #d48817);
+            border: none; color: #090e14; font-size: 11px; font-weight: 800;
+            display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+        }
+        .btn-ghost-dark {
+            padding: 6px 10px; border-radius: 10px;
+            background: var(--bg-surface); border: 1px solid var(--border-light);
+            color: #e2e8f0; font-size: 10.5px; font-weight: 700;
+            display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+        }
+
+        /* Search & Filters */
+        .search-wrap { position: relative; margin-bottom: 10px; }
+        .search-input {
+            width: 100%; padding: 10px 36px 10px 38px;
+            background: var(--bg-surface); border: 1px solid var(--border);
+            border-radius: 14px; color: #fff; font-size: 13px; outline: none;
+        }
+        .search-input:focus { border-color: var(--red-primary); }
+        .filter-row { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 8px; }
+        .ef-btn {
+            flex-shrink: 0; padding: 6px 12px; border-radius: 999px;
+            font-size: 11.5px; font-weight: 700; cursor: pointer;
+            background: var(--bg-surface); border: 1px solid var(--border); color: var(--text-sub);
+        }
+        .ef-btn.active { background: var(--red-primary); border-color: #ef4444; color: #fff; }
+
+        /* Meters */
+        .meters-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .meter-box { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 9px; }
+        .meter-track { height: 6px; background: var(--bg-app); border-radius: 999px; overflow: hidden; margin-top: 5px; }
+        .meter-fill { height: 100%; border-radius: 999px; }
+
+        /* Subcut Inspector */
+        #subcut-3d-wrapper {
+            position: relative; width: 100%; height: 235px;
+            background: radial-gradient(circle at 50% 45%, #1c2838 0%, #0d131c 82%, #080c12 100%);
+            touch-action: none; overflow: hidden;
+        }
+        #subcut-3d-wrapper canvas { display: block; width: 100% !important; height: 100% !important; }
+
+        .mb-btn {
+            padding: 7px 4px; border-radius: 10px;
+            border: 1px solid var(--border); background: var(--bg-surface);
+            color: var(--text-sub); cursor: pointer; text-align: center;
+        }
+        .mb-btn.active {
+            border-color: var(--amber-light); background: rgba(229, 156, 36, 0.22);
+            color: #fde68a;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed; bottom: 0; inset-x: 0; z-index: 40;
+            background: rgba(9, 14, 20, 0.96); backdrop-filter: blur(14px);
+            border-top: 1px solid var(--border);
+            padding-bottom: max(8px, var(--sab));
+        }
+        .bottom-nav-inner {
+            max-width: 512px; margin: 0 auto;
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            padding: 6px 8px 0;
+        }
+        .nav-btn {
+            background: none; border: none; color: var(--text-sub);
+            display: flex; flex-direction: column; align-items: center; gap: 3px;
+            padding: 4px 0; border-radius: 10px; cursor: pointer;
+            font-size: 10px; font-weight: 600;
+        }
+        .nav-btn.active { color: #ef4444; font-weight: 800; }
+
+        /* Modals & Toast */
+        .modal-backdrop {
+            position: fixed; inset: 0; z-index: 50;
+            background: rgba(4, 7, 12, 0.85); backdrop-filter: blur(4px);
+            display: flex; align-items: flex-end; justify-content: center;
+        }
+        @media (min-width: 640px) { .modal-backdrop { align-items: center; } }
+        .modal-sheet {
+            width: 100%; max-width: 512px; max-height: 92vh;
+            background: var(--bg-surface); border-top: 1px solid var(--border-light);
+            border-radius: 22px 22px 0 0; overflow: hidden;
+            display: flex; flex-direction: column;
+            animation: slideUp 0.22s ease-out;
+        }
+        @media (min-width: 640px) {
+            .modal-sheet { border: 1px solid var(--border-light); border-radius: 22px; }
+        }
+        @keyframes slideUp {
+            from { transform: translateY(24px); opacity: 0.4; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .toast-banner {
+            position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
+            z-index: 60; padding: 8px 16px; border-radius: 999px;
+            background: #111822; border: 1px solid var(--amber);
+            color: #fff; font-size: 12px; font-weight: 700;
+            display: inline-flex; align-items: center; gap: 6px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5); white-space: nowrap;
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <!-- FIXED TOP HEADER -->
+    <header class="top-header">
+        <div class="top-header-inner">
+            <div class="brand-box">
+                <div class="brand-badge">
+                    <i data-lucide="box" style="width:16px;height:16px;color:#fff;"></i>
+                </div>
+                <div style="min-width:0;">
+                    <div class="brand-title">Beef Cuts Master 3D</div>
+                    <div class="brand-sub">Butcher 3D • Macro Cross-Section & MB</div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button onclick="openQuickSearch()" aria-label="ค้นหา" class="icon-btn">
+                    <i data-lucide="search" style="width:15px;height:15px;"></i>
+                </button>
+                <button onclick="openInstallModal()" class="install-btn">
+                    <i data-lucide="smartphone" style="width:13px;height:13px;"></i>
+                    <span>ติดตั้ง/คัดลอก</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN SHELL -->
+    <main class="app-shell">
+
+        <!-- TAB 1: 3D INTERACTIVE ANATOMY -->
+        <section id="tab-3d">
+            <div class="mode-switch">
+                <button id="sys-jp" onclick="setSystemMode('jp')" class="mode-btn active">🇯🇵 ระบบญี่ปุ่น</button>
+                <button id="sys-intl" onclick="setSystemMode('intl')" class="mode-btn">🌎 ระบบสากล</button>
+                <button id="sys-both" onclick="setSystemMode('both')" class="mode-btn">⚖️ เทียบ 2 ระบบ</button>
+            </div>
+
+            <div class="viewport-card">
+                <div id="canvas-wrapper">
+                    <div class="hud-top-left">
+                        <span id="xray-badge" class="hud-badge">
+                            <span class="dot-green"></span>
+                            แตะก้อนเนื้อตัดแต่งเพื่อ X-Ray โฟกัส
+                        </span>
+                    </div>
+
+                    <button id="btn-reset-focus" onclick="clearCutSelection()" class="reset-focus-btn hidden">
+                        <i data-lucide="eye" style="width:12px;height:12px;"></i>
+                        แสดงครบทุกส่วน
+                    </button>
+
+                    <div class="hud-bottom-bar">
+                        <div class="cam-presets no-scrollbar">
+                            <button onclick="setCameraPreset('side')" class="cam-btn">ด้านข้าง</button>
+                            <button onclick="setCameraPreset('top')" class="cam-btn">ด้านบน</button>
+                            <button onclick="setCameraPreset('rear')" class="cam-btn">ด้านท้าย</button>
+                            <button onclick="setCameraPreset('front')" class="cam-btn">ด้านหน้า</button>
+                        </div>
+                        <button id="btn-autorotate" onclick="toggleAutoRotate()" class="autorotate-btn">
+                            <i data-lucide="rotate-3d" style="width:12px;height:12px;"></i>
+                            <span id="autorotate-txt">หมุน 360°</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live MB / BMS Bar -->
+                <div class="mb-hud-bar">
+                    <span class="mb-hud-label">
+                        <i data-lucide="sparkles" style="width:13px;height:13px;"></i> ลายไขมัน:
+                    </span>
+                    <div class="mb-hud-grid">
+                        <button onclick="setGlobalMarbling(0)" id="hud-mb-0" class="hud-mb-btn">MB 2-3</button>
+                        <button onclick="setGlobalMarbling(1)" id="hud-mb-1" class="hud-mb-btn">MB 5-6</button>
+                        <button onclick="setGlobalMarbling(2)" id="hud-mb-2" class="hud-mb-btn">MB 8-9</button>
+                        <button onclick="setGlobalMarbling(3)" id="hud-mb-3" class="hud-mb-btn">MB 11-12</button>
+                    </div>
+                </div>
+
+                <!-- Primal Zone Strip -->
+                <div class="zone-strip-wrap">
+                    <div id="zone-strip" class="zone-strip no-scrollbar"></div>
+                </div>
+            </div>
+
+            <!-- Active Focus Banner -->
+            <div id="active-cut-banner" class="focus-banner hidden">
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+                    <div style="min-width:0;">
+                        <div id="acb-zone" style="font-size:10px;font-weight:800;color:var(--amber-light);text-transform:uppercase;">PRIMAL ZONE</div>
+                        <h2 id="acb-title" style="font-size:15px;font-weight:800;color:#fff;margin-top:2px;">ชื่อชิ้นส่วน</h2>
+                        <div id="acb-sub" style="font-size:12px;color:#cbd5e1;margin-top:2px;">English / Japanese</div>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
+                        <button onclick="openDetailModal(state.selectedCutId, 'slice')" class="btn-amber-cta">
+                            <i data-lucide="scissors" style="width:13px;height:13px;"></i>
+                            <span>หน้าตัด & MB</span>
+                        </button>
+                        <button onclick="openDetailModal(state.selectedCutId, 'block')" class="btn-ghost-dark">
+                            <i data-lucide="box" style="width:12px;height:12px;color:#ef4444;"></i>
+                            <span>ทั้งก้อน 3D</span>
+                        </button>
+                    </div>
+                </div>
+                <p id="acb-desc" style="font-size:12px;color:#cbd5e1;line-height:1.45;margin-top:8px;"></p>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.1);font-size:11px;">
+                    <span id="acb-muscle" style="color:var(--text-sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+                    <span id="acb-temp" style="color:var(--amber-light);font-weight:700;flex-shrink:0;"></span>
+                </div>
+            </div>
+
+            <!-- Sub-cuts List -->
+            <div style="margin-top:12px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px;margin-bottom:8px;">
+                    <h3 id="zone-list-heading" style="font-size:12px;font-weight:800;color:#e2e8f0;">ชิ้นส่วนย่อยตัดแต่งทั้งหมด (39 ชิ้น)</h3>
+                    <span style="font-size:11px;color:var(--text-sub);">แตะเพื่อ X-Ray & ดูหน้าตัด</span>
+                </div>
+                <div id="zone-cuts-grid" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+        </section>
+
+        <!-- TAB 2: ENCYCLOPEDIA -->
+        <section id="tab-encyclopedia" class="hidden">
+            <div class="search-wrap">
+                <i data-lucide="search" style="width:15px;height:15px;color:#94a3b8;position:absolute;left:12px;top:50%;transform:translateY(-50%);"></i>
+                <input
+                    type="text"
+                    id="encyc-search"
+                    oninput="renderEncyclopedia()"
+                    placeholder="ค้นหาไทย / อังกฤษ / ฝรั่งเศส / ญี่ปุ่น เช่น Tomahawk, Bavette, Misuji..."
+                    class="search-input"
+                >
+                <button id="encyc-clear" onclick="clearEncycSearch()" class="hidden" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:#94a3b8;cursor:pointer;">
+                    <i data-lucide="x" style="width:15px;height:15px;"></i>
+                </button>
+            </div>
+
+            <div class="filter-row no-scrollbar">
+                <button data-f="all" onclick="setEncycFilter('all')" class="ef-btn active">ทั้งหมด</button>
+                <button data-f="steak" onclick="setEncycFilter('steak')" class="ef-btn">🥩 สเต๊ก</button>
+                <button data-f="yakiniku" onclick="setEncycFilter('yakiniku')" class="ef-btn">🔥 ยากินิกุ</button>
+                <button data-f="shabu" onclick="setEncycFilter('shabu')" class="ef-btn">🍲 ชาบู</button>
+                <button data-f="braise" onclick="setEncycFilter('braise')" class="ef-btn">🥘 ตุ๋น</button>
+                <button data-f="fav" onclick="setEncycFilter('fav')" class="ef-btn" style="color:var(--amber-light);">⭐ โปรด</button>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:2px 4px 8px;font-size:11px;color:var(--text-sub);">
+                <span id="encyc-count">พบ 39 ชิ้นส่วน</span>
+                <span>แตะการ์ดเพื่อดูทั้งก้อน & ลายไขมัน MB</span>
+            </div>
+
+            <div id="encyc-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </section>
+
+        <!-- TAB 3: COMPARE MATRIX -->
+        <section id="tab-compare" class="hidden">
+            <div class="surface-card" style="margin-top:0;background:linear-gradient(135deg,rgba(153,27,27,0.32),var(--bg-card));border-color:rgba(185,43,39,0.45);">
+                <h2 style="font-size:14px;font-weight:800;color:#fff;display:flex;align-items:center;gap:6px;">
+                    <i data-lucide="arrow-left-right" style="width:16px;height:16px;color:var(--amber-light);"></i>
+                    ตารางเทียบระบบ ญี่ปุ่น (Wagyu) vs สากล & เกรดเมนู
+                </h2>
+                <p style="font-size:12px;color:#cbd5e1;margin-top:4px;line-height:1.45;">
+                    เปรียบเทียบชื่อเรียกชิ้นส่วนเดียวกันข้ามวัฒนธรรมการแล่ รวมถึงการแบ่งเกรด Karubi / Jyo Karubi / Tokujo Karubi
+                </p>
+            </div>
+            <div id="compare-list" style="display:flex;flex-direction:column;gap:8px;margin-top:10px;"></div>
+        </section>
+
+        <!-- TAB 4: MINI QUIZ -->
+        <section id="tab-quiz" class="hidden">
+            <div class="surface-card" style="margin-top:0;display:flex;align-items:center;justify-content:space-between;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="width:38px;height:38px;border-radius:12px;background:rgba(229,156,36,0.16);border:1px solid rgba(229,156,36,0.35);display:grid;place-items:center;color:var(--amber-light);">
+                        <i data-lucide="trophy" style="width:18px;height:18px;"></i>
+                    </div>
+                    <div>
+                        <span style="font-size:10px;color:var(--text-sub);display:block;">สถิติสูงสุด</span>
+                        <span id="quiz-hs" style="font-size:15px;font-weight:800;color:var(--amber-light);">0 / 10</span>
+                    </div>
+                </div>
+                <div style="text-align:right;">
+                    <span style="font-size:10px;color:var(--text-sub);display:block;">คะแนนรอบนี้</span>
+                    <span id="quiz-cs" style="font-size:15px;font-weight:800;color:#fff;">0 / 10</span>
+                </div>
+            </div>
+
+            <div id="quiz-box" class="surface-card">
+                <div style="margin-bottom:12px;">
+                    <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:6px;">
+                        <span id="q-step" style="color:#ef4444;">ข้อที่ 1 / 10</span>
+                        <span style="color:var(--text-sub);">สุ่มจากคลัง 22 ข้อ</span>
+                    </div>
+                    <div style="height:6px;background:var(--bg-surface);border-radius:999px;overflow:hidden;">
+                        <div id="q-bar" style="height:100%;width:10%;background:linear-gradient(90deg,var(--red-primary),var(--amber));transition:width 0.25s ease;"></div>
+                    </div>
+                </div>
+
+                <div style="background:var(--bg-surface);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:12px;">
+                    <p id="q-text" style="font-size:13.5px;font-weight:700;color:#fff;line-height:1.45;"></p>
+                    <p id="q-hint" style="font-size:11.5px;color:var(--amber-light);margin-top:6px;"></p>
+                </div>
+
+                <div id="q-opts" style="display:flex;flex-direction:column;gap:8px;"></div>
+                <div id="q-fb" class="hidden" style="margin-top:10px;border-radius:12px;padding:11px;font-size:12px;line-height:1.45;"></div>
+
+                <button id="q-next" onclick="nextQuiz()" class="hidden btn-amber-cta" style="width:100%;justify-content:center;padding:11px;margin-top:12px;font-size:13px;">
+                    <span id="q-next-lbl">ข้อถัดไป</span>
+                    <i data-lucide="arrow-right" style="width:15px;height:15px;"></i>
+                </button>
+            </div>
+
+            <div id="quiz-done" class="hidden surface-card" style="text-align:center;padding:24px 16px;">
+                <div style="width:56px;height:56px;margin:0 auto 12px;border-radius:16px;background:rgba(229,156,36,0.18);border:1px solid rgba(229,156,36,0.4);display:grid;place-items:center;color:var(--amber-light);">
+                    <i data-lucide="award" style="width:30px;height:30px;"></i>
+                </div>
+                <h3 style="font-size:17px;font-weight:800;color:#fff;">สรุปผลคะแนน</h3>
+                <p id="q-final-score" style="font-size:22px;font-weight:800;color:var(--amber-light);margin-top:4px;">0 / 10</p>
+                <p id="q-final-msg" style="font-size:12px;color:var(--text-sub);margin-top:4px;"></p>
+                <button onclick="initQuizRound()" class="btn-amber-cta" style="width:100%;justify-content:center;padding:11px;margin-top:16px;font-size:13px;">
+                    <i data-lucide="rotate-ccw" style="width:14px;height:14px;"></i>
+                    เริ่มทดสอบรอบใหม่
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FIXED BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+        <div class="bottom-nav-inner">
+            <button onclick="switchTab('3d')" id="nav-3d" class="nav-btn active">
+                <i data-lucide="box" style="width:19px;height:19px;"></i>
+                <span>3D กายวิภาค</span>
+            </button>
+            <button onclick="switchTab('encyclopedia')" id="nav-encyclopedia" class="nav-btn">
+                <i data-lucide="book-open" style="width:19px;height:19px;"></i>
+                <span>คลังชิ้นส่วน</span>
+            </button>
+            <button onclick="switchTab('compare')" id="nav-compare" class="nav-btn">
+                <i data-lucide="columns-2" style="width:19px;height:19px;"></i>
+                <span>เทียบระบบ</span>
+            </button>
+            <button onclick="switchTab('quiz')" id="nav-quiz" class="nav-btn">
+                <i data-lucide="help-circle" style="width:19px;height:19px;"></i>
+                <span>ควิซ</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- SUB-CUT 3D BLOCK & MACRO CROSS-SECTION MODAL -->
+    <div id="detail-modal" class="modal-backdrop hidden">
+        <div class="modal-sheet">
+            <div style="padding:14px;background:linear-gradient(135deg,rgba(153,27,27,0.45),var(--bg-card));border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-shrink:0;">
+                <div style="min-width:0;">
+                    <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+                        <span id="dm-zone" style="padding:2px 7px;border-radius:6px;font-size:10px;font-weight:800;background:rgba(185,43,39,0.28);color:#fca5a5;">โซนหลัก</span>
+                        <span id="dm-shape-badge" style="padding:2px 7px;border-radius:6px;font-size:10px;font-weight:800;background:rgba(229,156,36,0.2);color:var(--amber-light);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">ทรงก้อนเนื้อ</span>
+                    </div>
+                    <h2 id="dm-th" style="font-size:15px;font-weight:800;color:#fff;line-height:1.25;">ชื่อไทย</h2>
+                    <div id="dm-intl" style="font-size:11px;color:#cbd5e1;margin-top:2px;">International Name</div>
+                    <div id="dm-jp" class="font-jp" style="font-size:11px;color:var(--amber-light);margin-top:2px;">日本語 • Romaji</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                    <button onclick="viewCurrentModalIn3D()" class="btn-amber-cta">
+                        <i data-lucide="box" style="width:13px;height:13px;"></i>
+                        <span>จุดในตัววัว</span>
+                    </button>
+                    <button id="dm-fav" onclick="toggleFavModal()" class="icon-btn">
+                        <i data-lucide="star" style="width:15px;height:15px;"></i>
+                    </button>
+                    <button onclick="closeDetailModal()" class="icon-btn">
+                        <i data-lucide="x" style="width:15px;height:15px;"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div style="padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;">
+                <!-- 1. 3D Block & Macro Slice -->
+                <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:16px;overflow:hidden;">
+                    <div style="padding:8px;background:rgba(9,14,20,0.8);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                        <div class="mode-switch" style="margin-bottom:0;flex:1;padding:2px;">
+                            <button id="insp-tab-block" onclick="setInspectorView('block')" class="mode-btn active" style="padding:6px 4px;font-size:10.5px;">🥩 ก้อนตัดแต่ง 3D</button>
+                            <button id="insp-tab-slice" onclick="setInspectorView('slice')" class="mode-btn" style="padding:6px 4px;font-size:10.5px;">🔪 หน้าตัดสไลด์</button>
+                        </div>
+                        <button id="btn-cut-guide" onclick="toggleCutGuide()" class="btn-amber-cta" style="padding:6px 9px;font-size:10px;">
+                            <i data-lucide="scissors" style="width:12px;height:12px;"></i>
+                            <span>แนวมีด</span>
+                        </button>
+                        <button id="btn-macro-zoom" onclick="toggleMacroZoom()" class="hidden btn-ghost-dark" style="padding:6px 9px;font-size:10px;color:var(--amber-light);border-color:rgba(229,156,36,0.45);">
+                            <i data-lucide="zoom-in" style="width:12px;height:12px;"></i>
+                            <span id="macro-zoom-txt">ซูม 1.8x</span>
+                        </button>
+                    </div>
+
+                    <div style="position:relative;">
+                        <div id="subcut-3d-wrapper">
+                            <div style="position:absolute;top:8px;left:10px;z-index:10;pointer-events:none;">
+                                <span style="padding:3px 8px;border-radius:6px;background:rgba(9,14,20,0.8);border:1px solid rgba(255,255,255,0.12);font-size:9.5px;font-weight:600;color:#e2e8f0;">
+                                    ลากหมุนรอบก้อน • <span style="color:var(--amber-light);">วงแหวน = แนวหั่นขวางเสี้ยน</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div id="slice-canvas-wrapper" class="hidden" style="position:relative;width:100%;height:245px;background:#080b10;display:flex;align-items:center;justify-content:center;padding:6px;">
+                            <canvas id="slice-canvas" style="width:100%;height:100%;border-radius:12px;"></canvas>
+                        </div>
+                    </div>
+
+                    <div style="padding:10px;background:rgba(9,14,20,0.92);border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                            <span style="font-size:11px;font-weight:800;color:#fff;display:inline-flex;align-items:center;gap:5px;">
+                                <i data-lucide="sparkles" style="width:13px;height:13px;color:var(--amber-light);"></i>
+                                ระดับไขมันแทรก (Marbling / BMS)
+                            </span>
+                            <span id="mb-temp-pill" style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(185,43,39,0.22);color:#fca5a5;">
+                                🌡️ 55°C
+                            </span>
+                        </div>
+
+                        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+                            <button onclick="setMarblingLevel(0)" id="mb-btn-0" class="mb-btn">
+                                <span style="display:block;font-size:11px;font-weight:800;">MB 2-3</span>
+                                <span style="display:block;font-size:9px;opacity:0.8;">BMS 3 (ลีน)</span>
+                            </button>
+                            <button onclick="setMarblingLevel(1)" id="mb-btn-1" class="mb-btn">
+                                <span style="display:block;font-size:11px;font-weight:800;">MB 5-6</span>
+                                <span style="display:block;font-size:9px;opacity:0.8;">BMS 5 (กลาง)</span>
+                            </button>
+                            <button onclick="setMarblingLevel(2)" id="mb-btn-2" class="mb-btn">
+                                <span style="display:block;font-size:11px;font-weight:800;">MB 8-9</span>
+                                <span style="display:block;font-size:9px;opacity:0.8;">BMS 8 (สูง)</span>
+                            </button>
+                            <button onclick="setMarblingLevel(3)" id="mb-btn-3" class="mb-btn">
+                                <span style="display:block;font-size:11px;font-weight:800;">MB 11-12</span>
+                                <span style="display:block;font-size:9px;opacity:0.8;">BMS 12 (A5)</span>
+                            </button>
+                        </div>
+
+                        <p id="mb-dynamic-note" style="font-size:11px;color:#cbd5e1;background:var(--bg-surface);padding:9px;border-radius:10px;border:1px solid var(--border);line-height:1.45;"></p>
+                    </div>
+                </div>
+
+                <!-- 2. Meters -->
+                <div class="meters-grid">
+                    <div class="meter-box">
+                        <div style="display:flex;justify-content:space-between;font-size:10px;">
+                            <span style="color:var(--text-sub);">ความนุ่ม</span>
+                            <span id="dm-vt" style="font-weight:800;color:#ef4444;">5/5</span>
+                        </div>
+                        <div class="meter-track"><div id="dm-bt" class="meter-fill" style="background:var(--red-primary);"></div></div>
+                    </div>
+                    <div class="meter-box">
+                        <div style="display:flex;justify-content:space-between;font-size:10px;">
+                            <span style="color:var(--text-sub);">ไขมันแทรก</span>
+                            <span id="dm-vm" style="font-weight:800;color:var(--amber-light);">4/5</span>
+                        </div>
+                        <div class="meter-track"><div id="dm-bm" class="meter-fill" style="background:var(--amber);"></div></div>
+                    </div>
+                    <div class="meter-box">
+                        <div style="display:flex;justify-content:space-between;font-size:10px;">
+                            <span style="color:var(--text-sub);">รสเนื้อ</span>
+                            <span id="dm-vb" style="font-weight:800;color:#4ade80;">5/5</span>
+                        </div>
+                        <div class="meter-track"><div id="dm-bb" class="meter-fill" style="background:var(--green);"></div></div>
+                    </div>
+                </div>
+
+                <!-- 3. Anatomy & Grain -->
+                <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:10px;">
+                    <div style="font-size:10.5px;font-weight:800;color:var(--text-sub);">🦴 โครงสร้างทางกายวิภาค & มัดกล้ามเนื้อรอง</div>
+                    <p id="dm-muscle" style="font-size:12px;font-weight:600;color:#fff;margin-top:4px;line-height:1.45;"></p>
+                </div>
+
+                <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:10px;">
+                    <div style="font-size:10.5px;font-weight:800;color:var(--amber-light);">🔪 ทิศทางลายเสี้ยน & การหั่นขวางเสี้ยน</div>
+                    <p id="dm-grain" style="font-size:12px;font-weight:600;color:#fff;margin-top:4px;line-height:1.45;"></p>
+                </div>
+
+                <!-- 4. Adjacent Sides -->
+                <div id="dm-sides-box" class="hidden" style="background:rgba(153,27,27,0.22);border:1px solid rgba(185,43,39,0.4);border-radius:12px;padding:10px;">
+                    <div style="font-size:10.5px;font-weight:800;color:var(--amber-light);margin-bottom:6px;">🧭 ความแตกต่างของแต่ละฝั่ง & เกรด Yakiniku</div>
+                    <div id="dm-sides-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+                </div>
+
+                <!-- 5. Description -->
+                <div>
+                    <div style="font-size:12px;font-weight:800;color:var(--amber-light);margin-bottom:4px;">👨‍🍳 คำอธิบาย & คำแนะนำการปรุง</div>
+                    <p id="dm-desc" style="font-size:12px;color:#cbd5e1;line-height:1.5;"></p>
+                    <div id="dm-methods" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- INSTALL / COPY MODAL -->
+    <div id="install-modal" class="modal-backdrop hidden">
+        <div class="modal-sheet" style="max-height:85vh;">
+            <div style="padding:14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+                <h3 style="font-size:14px;font-weight:800;color:#fff;">📱 นำแอปไปติดตั้งบนมือถือ / คัดลอกโค้ด</h3>
+                <button onclick="closeInstallModal()" class="icon-btn">
+                    <i data-lucide="x" style="width:15px;height:15px;"></i>
+                </button>
+            </div>
+            <div style="padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;font-size:12px;color:#cbd5e1;">
+                <div style="background:rgba(229,156,36,0.14);border:1px solid rgba(229,156,36,0.45);border-radius:12px;padding:10px;color:#fde68a;line-height:1.45;">
+                    💡 ใช้ UI โทนเข้ม 3D ใหม่พร้อมคงระบบ 39 ชิ้นส่วน หน้าตัด MB และควิซ 22 ข้อจากไฟล์เดิมครบถ้วน
+                </div>
+                <button onclick="copyFullSourceCode()" class="btn-amber-cta" style="width:100%;justify-content:center;padding:11px;font-size:13px;">
+                    <i data-lucide="copy" style="width:14px;height:14px;"></i>
+                    <span>คัดลอกโค้ด HTML ตัวเต็ม</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast-banner hidden">
+        <i data-lucide="check-circle-2" style="width:15px;height:15px;color:var(--amber-light);"></i>
+        <span id="toast-txt">สำเร็จ</span>
+    </div>
+
+    <script>
+        let state = {
+            tab: '3d',
+            system: 'jp',
+            selectedZoneId: 'all',
+            selectedCutId: null,
+            modalCutId: null,
+            inspectorView: 'block',
+            showCutGuide: true,
+            macroZoom: false,
+            mbLevelIdx: 2,
+            encycFilter: 'all',
+            favorites: [],
+            highScore: 0,
+            quizRound: [],
+            quizIdx: 0,
+            quizScore: 0,
+            quizAnswered: false
+        };
+
+        const METHOD_LABELS = {
+            steak: '🥩 สเต๊ก',
+            yakiniku: '🔥 ยากินิกุ',
+            shabu: '🍲 ชาบู/สุกี้',
+            braise: '🥘 ตุ๋น/สโลว์คุก'
+        };
+
+        const MB_LEVELS = [
+            {
+                label: 'MB 2-3 (BMS 3)',
+                meatBase: '#881337', meatLight: '#be123c', fatColor: '#fef3c7',
+                density: 0.22, veinThickness: 0.85,
+                note: '<strong>MB 2-3 (BMS 3 - ลีน / เนื้อแดงเด่น):</strong> ไขมันแทรกน้อย เน้นรสเนื้อวัวเข้มข้นเต็มคำ เหมาะสำหรับย่างแบบ <em>Rare – Medium Rare</em> แล้วหั่นขวางเสี้ยนบางๆ หรือตุ๋นไฟอ่อน หลีกเลี่ยงการย่างสุกเกินไปเพราะเนื้อจะแห้ง'
+            },
+            {
+                label: 'MB 5-6 (BMS 5)',
+                meatBase: '#9f1239', meatLight: '#e11d48', fatColor: '#fef9c3',
+                density: 0.48, veinThickness: 1.0,
+                note: '<strong>MB 5-6 (BMS 5 - สมดุล):</strong> เส้นใยไขมันแทรกกระจายตัวกำลังดี ให้ความชุ่มฉ่ำนุ่มละมุนโดยยังคงรสเนื้อชัดเจน เหมาะทั้งทำสเต๊กชิ้นหนาและปิ้งย่างยากินิกุ'
+            },
+            {
+                label: 'MB 8-9 (BMS 8)',
+                meatBase: '#be123c', meatLight: '#f43f5e', fatColor: '#fffbeb',
+                density: 0.82, veinThickness: 1.2,
+                note: '<strong>MB 8-9 (BMS 8 - ลายหินอ่อนสูง):</strong> ไขมันแทรกถี่ละเอียดทั่วชิ้น (Sashi) ละลายที่อุณหภูมิต่ำ ย่างไฟแรงให้ผิวเกรียมหอมด้านนอกและข้างในอมชมพูฉ่ำ'
+            },
+            {
+                label: 'MB 11-12 (BMS 12 A5)',
+                meatBase: '#e11d48', meatLight: '#fb7185', fatColor: '#ffffff',
+                density: 1.25, veinThickness: 1.45,
+                note: '<strong>MB 11-12 (BMS 12 - เกรด A5 สูงสุด):</strong> ลายไขมันเกล็ดหิมะ (Shimofuri) หนาแน่นระดับละลายในปาก แนะนำสไลซ์ชิ้นพอดีคำย่างเร็วๆ หรือทำชาบู/สุกี้ยากี้ ควรทานคู่เกลือหยาบหรือวาซาบิสดเพื่อตัดเลี่ยน'
+            }
+        ];
+
+        const PRIMAL_ZONES = [
+            { id: 'all', jp: 'すべて (ทั้งหมด)', intl: 'All Cuts', th: 'ทั้งหมด (39)' },
+            { id: 'neck_head', jp: 'タン・首', intl: 'Head & Neck', th: 'ลิ้น แก้ม & คอ' },
+            { id: 'chuck', jp: 'カタ・ウデ', intl: 'Chuck & Shoulder', th: 'สันคอ & หัวไหล่' },
+            { id: 'rib', jp: 'リブロース', intl: 'Rib & Ribeye', th: 'ซี่โครง & สันแหลม' },
+            { id: 'loin', jp: 'サーロイン', intl: 'Short Loin', th: 'สันนอก' },
+            { id: 'tenderloin', jp: 'ヒレ', intl: 'Tenderloin', th: 'สันใน' },
+            { id: 'rump', jp: 'ランイチ', intl: 'Sirloin / Rump', th: 'สะโพกบน' },
+            { id: 'round', jp: 'モモ・シンタマ', intl: 'Round / Knuckle', th: 'ขาหลัง & ลูกมะพร้าว' },
+            { id: 'brisket_plate', jp: 'バラ・ハラミ', intl: 'Brisket & Plate', th: 'อก พื้นท้อง & กระบังลม' },
+            { id: 'flank', jp: 'トモバラ', intl: 'Flank & Flap', th: 'สวาป & ชายโครงหลัง' },
+            { id: 'shank_tail', jp: 'スネ・テール', intl: 'Shank & Oxtail', th: 'น่องลาย & หาง' }
+        ];
+
+        const SUB_CUTS = [
+            {
+                id: 'tsurami', zoneId: 'neck_head', layer: 'outer', color: 0xd97706,
+                pos: [1.92, 0.25, 0.21], scale: [0.22, 0.16, 0.08], rot: [0, 0.2, -0.2],
+                shapeType: 'bavette_fan', shapeLabel: 'แผ่นกล้ามเนื้อแก้มทรงรี', marblePattern: 'coarse_streak', grainAngle: 20, fatCap: 'silver_skin',
+                nameTh: 'แก้มวัว (สึรามิ)', nameJp: 'ツラミ (ホホ肉)', romaji: 'Tsurami', nameIntl: 'Beef Cheek / Joue de Boeuf',
+                muscle: 'Masseter Muscle (กล้ามเนื้อบดเคี้ยวบริเวณแก้ม)',
+                grain: 'เส้นใยแน่นมีพังผืดคอลลาเจนแทรก ต้องสไลซ์บางเฉียบขวางเสี้ยนหากนำมาย่าง',
+                tenderness: 3, marbling: 2, beefiness: 5, temp: '70°C (ย่าง) / 92°C (ตุ๋น)', methods: ['yakiniku', 'braise'],
+                desc: 'กล้ามเนื้อแก้มที่วัวใช้เคี้ยวเอื้องตลอดวัน อุดมด้วยคอลลาเจนและรสเนื้อเข้มข้น ร้านยากินิกุคันไซนิยมสไลซ์บางปิ้งให้ขอบกรอบ ส่วนอาหารฝรั่งเศสนิยมตุ๋นไวน์แดงจนละลาย'
+            },
+            {
+                id: 'tan_moto', zoneId: 'neck_head', layer: 'deep', color: 0xf59e0b,
+                pos: [1.88, 0.27, 0.0], scale: [0.16, 0.11, 0.12], rot: [0, 0, -0.15],
+                shapeType: 'tongue_root', shapeLabel: 'โคนลิ้นทรงกระบอกหนา', marblePattern: 'dense_frost', grainAngle: 0, fatCap: 'none',
+                nameTh: 'โคนลิ้นคัดพิเศษ (ทังโมโตะ)', nameJp: 'タン元 (特上タン)', romaji: 'Tan-moto', nameIntl: 'Root of Beef Tongue (Thick Gyutan)',
+                muscle: 'Posterior Lingual Root (โคนลิ้นด้านในสุด)',
+                grain: 'หั่นหนา 8–12 มม. บั้งลายตารางตื้นๆ เพื่อให้ความร้อนเข้าถึงและเคี้ยวง่าย',
+                tenderness: 5, marbling: 4, beefiness: 4, temp: '65–70°C (Medium)', methods: ['yakiniku'],
+                desc: 'ส่วนโคนด้านในสุดของลิ้นที่เคลื่อนไหวน้อยที่สุด จึงนุ่มละมุนและมีไขมันแทรกสีชมพูสวย นิยมย่างเตาถ่านไฟแรงทานคู่เกลือและเลมอน'
+            },
+            {
+                id: 'tan_naka', zoneId: 'neck_head', layer: 'deep', color: 0xfbbf24,
+                pos: [2.04, 0.24, 0.0], scale: [0.18, 0.09, 0.10], rot: [0, 0, -0.2],
+                shapeType: 'tongue_mid', shapeLabel: 'ช่วงกลางลิ้นทรงรีแบน', marblePattern: 'fine_velvet', grainAngle: 0, fatCap: 'none',
+                nameTh: 'กลางลิ้นวัว (ทังนากะ)', nameJp: 'タン中', romaji: 'Tan-naka', nameIntl: 'Middle Beef Tongue',
+                muscle: 'Body of Tongue (ช่วงกลางลิ้น)',
+                grain: 'สไลซ์บาง 2–4 มม. ขวางแนวความยาวลิ้น',
+                tenderness: 4, marbling: 3, beefiness: 4, temp: '68–72°C', methods: ['yakiniku'],
+                desc: 'ส่วนกลางลิ้นที่ให้สมดุลระหว่างความกรุบเด้ง (Crunchy) และความนุ่ม เหมาะสไลซ์บางปิ้งยากินิกุโรยต้นหอมซอยคลุกน้ำมันงาและเกลือ'
+            },
+            {
+                id: 'tan_saki', zoneId: 'neck_head', layer: 'deep', color: 0xb45309,
+                pos: [2.20, 0.21, 0.0], scale: [0.16, 0.07, 0.08], rot: [0, 0, -0.25],
+                shapeType: 'tongue_tip', shapeLabel: 'ปลายลิ้นเรียวโค้ง', marblePattern: 'lean_grain', grainAngle: 0, fatCap: 'none',
+                nameTh: 'ปลายลิ้นวัว (ทังซากิ)', nameJp: 'タン先', romaji: 'Tan-saki', nameIntl: 'Tip of Beef Tongue',
+                muscle: 'Apex of Tongue (ปลายลิ้นส่วนหน้า)',
+                grain: 'เส้นใยแน่นและเหนียวกว่าส่วนอื่น ควรสไลซ์บางเฉียบหรือหั่นเต๋าตุ๋น',
+                tenderness: 2, marbling: 1, beefiness: 5, temp: '90–94°C (ตุ๋น)', methods: ['braise', 'yakiniku'],
+                desc: 'ปลายลิ้นที่วัวใช้ตวัดอาหารตลอดเวลา ไขมันน้อยมากแต่รสชาติเข้มข้น เหมาะนำไปตุ๋นสตูว์ลิ้นวัว ไวน์แดง หรือแกงกะหรี่ญี่ปุ่น'
+            },
+            {
+                id: 'tan_shita', zoneId: 'neck_head', layer: 'deep', color: 0xd97706,
+                pos: [1.96, 0.17, 0.04], scale: [0.22, 0.09, 0.11], rot: [0, 0, -0.15],
+                shapeType: 'chain_strip', shapeLabel: 'มัดกล้ามเนื้อใต้โคนลิ้น', marblePattern: 'coarse_streak', grainAngle: 15, fatCap: 'none',
+                nameTh: 'เนื้อใต้ลิ้น (ทังชิตะ)', nameJp: 'タン下 (タンサガリ)', romaji: 'Tan-shita', nameIntl: 'Under-Tongue Muscle',
+                muscle: 'Genioglossus & Hyoglossus (กล้ามเนื้อยึดใต้ลิ้น)',
+                grain: 'มีเส้นเอ็นแทรกเล็กน้อย หั่นชิ้นพอดีคำขวางเสี้ยน',
+                tenderness: 3, marbling: 2, beefiness: 5, temp: '70–75°C / 90°C (ตุ๋น)', methods: ['yakiniku', 'braise'],
+                desc: 'กล้ามเนื้อสีแดงเข้มที่เกาะอยู่ใต้โคนลิ้น มีความหนึบสู้ฟันและรสอูมามิเข้มข้น นิยมหมักซอสทาเระย่างยากินิกุหรือตุ๋นกับหัวไชเท้า'
+            },
+            {
+                id: 'neck_kubi', zoneId: 'neck_head', layer: 'outer', color: 0x92400e,
+                pos: [1.52, 0.32, 0.24], scale: [0.36, 0.28, 0.16], rot: [0, 0.15, -0.25],
+                shapeType: 'pillow_block', shapeLabel: 'ก้อนกล้ามเนื้อคอทรงหนา', marblePattern: 'coarse_streak', grainAngle: 30, fatCap: 'silver_skin',
+                nameTh: 'เนื้อคอวัว (เน็คคุ / คุบิ)', nameJp: 'ネック (首)', romaji: 'Neck / Kubi', nameIntl: 'Beef Neck / Collier',
+                muscle: 'Splenius & Brachiocephalicus (กล้ามเนื้อคอ)',
+                grain: 'เส้นใยหยาบและมีพังผืดเยอะ เหมาะบดทำเบอร์เกอร์หรือเคี่ยวไฟอ่อน',
+                tenderness: 2, marbling: 2, beefiness: 5, temp: '90–94°C (ตุ๋น)', methods: ['braise'],
+                desc: 'ส่วนคอติดหัวที่เคลื่อนไหวตลอดเวลา อุดมด้วยเจลาตินและรสเนื้อเข้มข้นมาก นิยมบดทำ Wagyu Burger หรือเคี่ยวทำซุปเนื้อและแกงกะหรี่'
+            },
+            {
+                id: 'zabuton', zoneId: 'chuck', layer: 'inner', color: 0xe11d48,
+                pos: [1.08, 0.42, 0.30], scale: [0.34, 0.22, 0.14], rot: [0, 0.1, -0.15],
+                shapeType: 'pillow_block', shapeLabel: 'ก้อนสี่เหลี่ยมทรงเบาะ (Chuck Flap)', marblePattern: 'dense_frost', grainAngle: 25, fatCap: 'none',
+                nameTh: 'ซาบุตง / เดนเวอร์สเต๊ก', nameJp: 'ザブトン (ハネシタ)', romaji: 'Zabuton / Haneshita', nameIntl: 'Denver Steak / Chuck Flap',
+                muscle: 'Serratus Ventralis (กล้ามเนื้อใต้กระดูกสะบัก)',
+                grain: 'เส้นใยละเอียดสม่ำเสมอ ไร้พังผืด หั่นเต๋าหรือสไลซ์หนาขวางเสี้ยน',
+                tenderness: 5, marbling: 5, beefiness: 5, temp: '54–57°C (Medium Rare)', methods: ['yakiniku', 'steak'],
+                desc: 'แปลว่า "เบาะรองนั่ง" ในโตเกียว และ "ฮาเนะชิตะ" ในโอซาก้า เป็นส่วนที่มีลายหินอ่อนหนาแน่นที่สุดส่วนหนึ่งในตัววัว ย่างไฟแรงหรือทำซูชิเนื้อเบิร์นไฟได้ยอดเยี่ยม'
+            },
+            {
+                id: 'misuji', zoneId: 'chuck', layer: 'outer', color: 0xf43f5e,
+                pos: [0.96, 0.22, 0.46], scale: [0.38, 0.24, 0.10], rot: [0, 0.08, -0.35],
+                shapeType: 'paddle_blade', shapeLabel: 'ทรงใบพัดมีเส้นเอ็นกลาง', marblePattern: 'feather_vein', grainAngle: 35, fatCap: 'center_tendon',
+                nameTh: 'ใบพาย (มิซุจิ / แฟลตไอรอน)', nameJp: 'ミスジ', romaji: 'Misuji', nameIntl: 'Flat Iron Steak / Oyster Blade / Top Blade',
+                muscle: 'Infraspinatus (กล้ามเนื้อด้านนอกกระดูกสะบัก)',
+                grain: 'มีเส้นพังผืดพาดกลาง หากทำ Flat Iron ให้แล่แนวนอนเลาะเอ็นกลางออก แล้วหั่นขวางเสี้ยน',
+                tenderness: 5, marbling: 5, beefiness: 4, temp: '54–57°C (Medium Rare)', methods: ['steak', 'yakiniku'],
+                desc: 'ชิ้นส่วนแรร์ 1 ตัวมีเพียง ~2 กก. นุ่มเป็นอันดับ 2 รองจากสันใน เมื่อเลาะเอ็นกลางออกจะได้ Flat Iron Steak หรือสไลซ์บางปิ้งยากินิกุข้างละ 5–8 วินาที'
+            },
+            {
+                id: 'togarashi', zoneId: 'chuck', layer: 'outer', color: 0xbe123c,
+                pos: [1.14, 0.28, 0.43], scale: [0.34, 0.16, 0.11], rot: [0, 0.1, -0.4],
+                shapeType: 'cone_taper', shapeLabel: 'ทรงเรียวยาวคล้ายพริกชี้ฟ้า', marblePattern: 'lean_grain', grainAngle: 10, fatCap: 'silver_skin',
+                nameTh: 'โทการาชิ (ชัคเทนเดอร์)', nameJp: 'トウガラシ (トンビ)', romaji: 'Togarashi / Tonbi', nameIntl: 'Chuck Tender / Mock Tender',
+                muscle: 'Supraspinatus (กล้ามเนื้อเหนือสันกระดูกสะบัก)',
+                grain: 'ทรงเรียวยาวคล้ายพริกชี้ฟ้า หั่นขวางเสี้ยนเป็นแผ่นบางเพื่อไม่ให้เหนียว',
+                tenderness: 3, marbling: 2, beefiness: 5, temp: '54–56°C (Rare - Med Rare)', methods: ['yakiniku', 'steak', 'shabu'],
+                desc: 'ได้ชื่อว่า "พริกชี้ฟ้า" จากรูปทรงเรียวยาว เป็นเนื้อแดงลีนไขมันน้อยแต่รสชาติเนื้อเข้มข้นมาก ไม่ควรย่างสุกเกิน Medium Rare'
+            },
+            {
+                id: 'kurimi', zoneId: 'chuck', layer: 'deep', color: 0xfb7185,
+                pos: [0.92, 0.04, 0.34], scale: [0.30, 0.13, 0.13], rot: [0, 0.05, -0.3],
+                shapeType: 'cylinder_tender', shapeLabel: 'ทรงกระบอกเรียวคล้ายสันใน', marblePattern: 'fine_velvet', grainAngle: 5, fatCap: 'none',
+                nameTh: 'คุริมิ / เทเรสเมเจอร์', nameJp: 'クリミ (ウデシン)', romaji: 'Kurimi / Udeshin', nameIntl: 'Teres Major / Petite Tender / Bistro Filet',
+                muscle: 'Teres Major & Triceps Brachii (กล้ามเนื้อทรงกระบอกใต้หัวไหล่)',
+                grain: 'เส้นใยละเอียดมากคล้ายสันใน ไร้พังผืดแทรก หั่นเป็นเหรียญกลมขวางแนวความยาว',
+                tenderness: 5, marbling: 2, beefiness: 5, temp: '54–56°C (Medium Rare)', methods: ['steak', 'yakiniku'],
+                desc: 'กล้ามเนื้อชิ้นเล็กน้ำหนัก ~300 กรัมที่ซ่อนในหัวไหล่ ไม่ได้ใช้รับน้ำหนักจึงนุ่มเกือบเท่าสันใน (Tenderloin) แต่รสเนื้อเข้มข้นกว่าและราคาคุ้มค่ากว่ามาก'
+            },
+            {
+                id: 'koune', zoneId: 'chuck', layer: 'outer', color: 0xfda4af,
+                pos: [1.18, -0.02, 0.38], scale: [0.28, 0.18, 0.10], rot: [0, 0.15, -0.2],
+                shapeType: 'deckle_cap', shapeLabel: 'แผ่นไขมันกรอบคลุมอกหน้า', marblePattern: 'fat_band_heavy', grainAngle: 15, fatCap: 'top_fat',
+                nameTh: 'โคอุเนะ (ไขมันกรอบอกหน้า)', nameJp: 'コウネ', romaji: 'Koune', nameIntl: 'Brisket / Shoulder Fat Cap (Hiroshima Specialty)',
+                muscle: 'Anterior Pectoral Deckle (ส่วนอกหน้าติดหัวไหล่)',
+                grain: 'สไลซ์บางเฉียบเพื่อให้ชั้นไขมันและคอลลาเจนกรอบเด้งเมื่อโดนไฟ',
+                tenderness: 3, marbling: 5, beefiness: 4, temp: '65–70°C', methods: ['yakiniku', 'shabu'],
+                desc: 'ของขึ้นชื่อประจำจังหวัดฮิโรชิมะ 1 ตัวมีเพียง ~2 กก. มีชั้นไขมันสีขาวกรอบและคอลลาเจนสูง สไลซ์บางปิ้งให้ขอบม้วนกรอบ โรยเกลือและบีบมะนาว'
+            },
+            {
+                id: 'katarosu', zoneId: 'chuck', layer: 'outer', color: 0xdbeafe,
+                pos: [0.88, 0.50, 0.24], scale: [0.38, 0.26, 0.18], rot: [0, 0, -0.1],
+                shapeType: 'ribeye_log', shapeLabel: 'ก้อนสันคอขนาดใหญ่ติดซี่โครงหน้า', marblePattern: 'ribeye_eye', grainAngle: 20, fatCap: 'top_fat',
+                nameTh: 'สันคอติดซี่โครง (คาตะโรสึ / ชัคอาย)', nameJp: 'カタロース', romaji: 'Kata Rosu', nameIntl: 'Chuck Eye Roll / Chuck Roll',
+                muscle: 'Longissimus Thoracis & Complexus (ซี่โครงซี่ที่ 1–5)',
+                grain: 'โครงสร้างต่อเนื่องจากริบอาย หั่นสเต๊กหนาหรือสไลซ์แผ่นใหญ่สำหรับสุกี้',
+                tenderness: 4, marbling: 4, beefiness: 5, temp: '54–57°C (สเต๊ก)', methods: ['shabu', 'steak', 'yakiniku'],
+                desc: 'ส่วนสันคอที่เชื่อมต่อกับริบุโรสึโดยตรง ให้ความนุ่มและรสชาติใกล้เคียงริบอายในราคาที่จับต้องได้ เหมาะทั้งสไลซ์ชาบู สุกี้ยากี้ และย่างสเต๊ก'
+            },
+            {
+                id: 'ribeye', zoneId: 'rib', layer: 'outer', color: 0xe11d48,
+                pos: [0.32, 0.44, 0.34], scale: [0.54, 0.30, 0.20], rot: [0, 0, 0],
+                shapeType: 'ribeye_log', shapeLabel: 'ท่อนริบอาย (Cap + Eye + กระดูก)', marblePattern: 'ribeye_eye', grainAngle: 15, fatCap: 'top_fat',
+                nameTh: 'ริบอาย / ริบุโรสึ / โทมาฮอว์ก', nameJp: 'リブロース (リブ芯)', romaji: 'Riburosu / Ribu Shin', nameIntl: 'Ribeye / Tomahawk / Entrecôte',
+                muscle: 'Longissimus Dorsi (ซี่โครงซี่ที่ 6–12)',
+                grain: 'เส้นใยละเอียดนุ่ม มีก้อนไขมันกลางชิ้น หั่นขวางกระดูกหนา 3–5 ซม.',
+                tenderness: 5, marbling: 5, beefiness: 5, temp: '54–57°C (Medium Rare)', methods: ['steak', 'shabu', 'yakiniku'],
+                desc: 'ราชาแห่งเนื้อสเต๊กและชาบูเกรด A5 โดดเด่นด้วยลายไขมันแทรกเป็นตาข่ายทั่วชิ้น หากติดกระดูกยาวเรียก Tomahawk ย่างที่ 55°C ให้ไขมันละลายฉ่ำ'
+            },
+            {
+                id: 'ribukaburi', zoneId: 'rib', layer: 'outer', color: 0xf43f5e,
+                pos: [0.32, 0.62, 0.24], scale: [0.50, 0.13, 0.22], rot: [0, 0, 0],
+                shapeType: 'deckle_cap', shapeLabel: 'ฝาครอบโค้งด้านบนริบอาย', marblePattern: 'dense_frost', grainAngle: 25, fatCap: 'none',
+                nameTh: 'ฝาริบอาย (ริบุคาบุริ)', nameJp: 'リブカブリ', romaji: 'Ribu Kaburi', nameIntl: 'Ribeye Cap / Spinalis Dorsi',
+                muscle: 'Spinalis Dorsi (กล้ามเนื้อส่วนโค้งด้านบนสุดของริบอาย)',
+                grain: 'เส้นใยเรียงตัวตามแนวโค้ง ม้วนเป็นก้อนมัดเชือกหรือหั่นขวางเสี้ยน',
+                tenderness: 5, marbling: 5, beefiness: 5, temp: '54–57°C (Medium Rare)', methods: ['steak', 'yakiniku'],
+                desc: 'ได้รับการยกย่องจากเชฟระดับมิชลินทั่วโลกว่าเป็นส่วนที่นุ่มและรสชาติเข้มข้นที่สุดบนตัววัว ครอบอยู่เหนือแกนกลางริบอาย'
+            },
+            {
+                id: 'maki', zoneId: 'rib', layer: 'inner', color: 0xfb7185,
+                pos: [0.32, 0.42, 0.46], scale: [0.48, 0.22, 0.08], rot: [0, 0, 0],
+                shapeType: 'deckle_cap', shapeLabel: 'แผ่นม้วนโอบข้างแกนริบอาย', marblePattern: 'dense_frost', grainAngle: 20, fatCap: 'none',
+                nameTh: 'มากิ (ฝาม้วนข้างสันแหลม)', nameJp: '巻き (リブロース巻き)', romaji: 'Maki', nameIntl: 'Rib Cap Roll / Ribeye Lip',
+                muscle: 'Multifidus & Spinalis Lateral Edge',
+                grain: 'เนื้อแผ่นโค้งล้อมรอบแกนกลางริบอาย หั่นชิ้นพอดีคำ',
+                tenderness: 5, marbling: 5, beefiness: 5, temp: '55–58°C', methods: ['yakiniku'],
+                desc: 'ส่วนเนื้อที่ม้วนโอบล้อมด้านข้างของริบุโรสึ มีไขมันแทรกฉ่ำมาก ให้สัมผัสนุ่มเด้งละลายในปาก นิยมเสิร์ฟเป็นเมนูพรีเมียมในร้านยากินิกุ'
+            },
+            {
+                id: 'nakaochi', zoneId: 'rib', layer: 'deep', color: 0xbe123c,
+                pos: [0.32, 0.14, 0.38], scale: [0.48, 0.10, 0.12], rot: [0, 0, 0],
+                shapeType: 'rib_finger', shapeLabel: 'เส้นเรียวยาวจากร่องกระดูกซี่โครง', marblePattern: 'coarse_streak', grainAngle: 0, fatCap: 'silver_skin',
+                nameTh: 'เนื้อร่องซี่โครง (นากาโอจิ คารูบิ)', nameJp: '中落ちカルビ (ゲタ)', romaji: 'Nakaochi Karubi / Geta', nameIntl: 'Rib Finger / Intercostal Meat',
+                muscle: 'Intercostal Muscles (กล้ามเนื้อระหว่างซี่โครง)',
+                grain: 'เส้นยาวตามร่องกระดูก ควรบั้งตื้นๆ ขวางเส้นใยเพื่อให้สุกทั่วและเคี้ยวง่าย',
+                tenderness: 3, marbling: 5, beefiness: 5, temp: '65–70°C (ย่าง) / 90°C (ตุ๋น)', methods: ['yakiniku', 'braise'],
+                desc: 'เนื้อเส้นยาวที่เลาะจากร่องระหว่างกระดูกซี่โครง อุดมด้วยไขมันและคอลลาเจน ให้ความกรุบหนึบและกลิ่นหอมมันเนื้อเข้มข้นมาก'
+            },
+            {
+                id: 'short_ribs', zoneId: 'rib', layer: 'outer', color: 0x9f1239,
+                pos: [0.32, -0.02, 0.45], scale: [0.52, 0.22, 0.14], rot: [0, 0, 0],
+                shapeType: 'short_rib_slab', shapeLabel: 'แผ่นเนื้อหนาติดกระดูกซี่โครง', marblePattern: 'layered_karubi', grainAngle: 15, fatCap: 'top_fat',
+                nameTh: 'ซี่โครงเนื้อ (ฮงคารูบิ / ชอร์ตริบส์)', nameJp: '本カルビ (骨付きカルビ)', romaji: 'Hon-Karubi', nameIntl: 'Beef Short Ribs / Dino Ribs',
+                muscle: 'Serratus Ventralis & Intercostal (ติดกระดูกซี่โครง)',
+                grain: 'เนื้อหนาติดกระดูก อุดมด้วยคอลลาเจน เหมาะตุ๋น รมควัน หรือสไลซ์บาง LA Galbi',
+                tenderness: 3, marbling: 5, beefiness: 5, temp: '90–95°C (Low & Slow)', methods: ['braise', 'yakiniku'],
+                desc: 'ซี่โครงเนื้อที่มีชั้นไขมันแทรกสวยงาม เมื่อรมควันหรือตุ๋นไฟอ่อน 3–8 ชม. เนื้อจะนุ่มร่อนออกจากกระดูกและฉ่ำราวกับเนย'
+            },
+            {
+                id: 'striploin', zoneId: 'loin', layer: 'outer', color: 0xbe123c,
+                pos: [-0.42, 0.46, 0.30], scale: [0.58, 0.24, 0.22], rot: [0, 0, 0],
+                shapeType: 'strip_block', shapeLabel: 'ท่อนสันนอกติดชั้นไขมันขอบบน', marblePattern: 'striploin_macro', grainAngle: 15, fatCap: 'top_fat',
+                nameTh: 'สันนอก (ซาโตอิน / สตริปลอยน์)', nameJp: 'サーロイン', romaji: 'Satoin', nameIntl: 'Striploin / New York Strip / Faux-Filet',
+                muscle: 'Longissimus Lumborum + Multifidus + Fat Cap',
+                grain: 'เส้นใยละเอียดสม่ำเสมอ มีแถบไขมันขอบนอก หั่นหนา 2.5–3.5 ซม.',
+                tenderness: 5, marbling: 4, beefiness: 5, temp: '54–57°C (Medium Rare)', methods: ['steak', 'yakiniku', 'shabu'],
+                desc: 'สมดุลที่สุดระหว่างความนุ่มและการเคี้ยวเต็มคำ นาบด้านขอบไขมันลงกระทะก่อนเพื่อรีดน้ำมันเนื้อหอมๆ หรือสไลซ์บางทำ Yakisuki จุ่มไข่ดิบ'
+            },
+            {
+                id: 'tbone', zoneId: 'loin', layer: 'inner', color: 0x9f1239,
+                pos: [-0.42, 0.36, 0.14], scale: [0.52, 0.28, 0.24], rot: [0, 0, 0],
+                shapeType: 'tbone_wedge', shapeLabel: 'ก้อนติดกระดูกตัว T (สันนอก+สันใน)', marblePattern: 'striploin_macro', grainAngle: 15, fatCap: 'top_fat',
+                nameTh: 'ทีโบน & พอร์เตอร์เฮาส์', nameJp: 'Tボーン・ポーターハウス', romaji: 'T-Bone / Porterhouse', nameIntl: 'T-Bone & Porterhouse Steak',
+                muscle: 'Longissimus Lumborum + Psoas Major (ติดกระดูกรูปตัว T)',
+                grain: 'หั่นขวางกระดูกสันหลังหนา 3.5–5 ซม.',
+                tenderness: 5, marbling: 4, beefiness: 5, temp: '54–56°C (Medium Rare)', methods: ['steak'],
+                desc: 'รวม 2 สุดยอดเนื้อไว้ในชิ้นเดียว คือสันนอกที่รสเข้มข้นและสันในที่นุ่มละมุน โดย Porterhouse คือส่วนท้ายที่มีชิ้นสันในขนาดใหญ่กว่า'
+            },
+            {
+                id: 'chateaubriand', zoneId: 'tenderloin', layer: 'deep', color: 0xf59e0b,
+                pos: [-0.42, 0.28, 0.16], scale: [0.32, 0.15, 0.15], rot: [0, 0, 0],
+                shapeType: 'cylinder_tender', shapeLabel: 'แกนกลางสันในทรงกระบอกหนา', marblePattern: 'fine_velvet', grainAngle: 5, fatCap: 'none',
+                nameTh: 'ชาโตบริยองด์ (แกนกลางสันใน)', nameJp: 'シャトーブリアン', romaji: 'Chateaubriand', nameIntl: 'Chateaubriand (Center-Cut Tenderloin)',
+                muscle: 'Psoas Major (Thickest Center Section)',
+                grain: 'เส้นใยละเอียดที่สุดในตัววัว ไร้พังผืด หั่นหนา 3.5–5 ซม.',
+                tenderness: 5, marbling: 3, beefiness: 4, temp: '52–55°C (Rare - Med Rare)', methods: ['steak', 'yakiniku'],
+                desc: 'ส่วนที่หนาและอยู่ตรงกลางที่สุดของสันใน 1 ตัวมีเพียง ~600–800 กรัม จุดสูงสุดของความนุ่มละมุนจนใช้ส้อมตัดได้ นิยมทำ Reverse Sear หรือ Beef Wellington'
+            },
+            {
+                id: 'filetmignon', zoneId: 'tenderloin', layer: 'deep', color: 0xfbbf24,
+                pos: [-0.14, 0.28, 0.15], scale: [0.24, 0.12, 0.12], rot: [0, 0, 0],
+                shapeType: 'cone_taper', shapeLabel: 'มัดสันในทรงกระบอกเรียว', marblePattern: 'fine_velvet', grainAngle: 5, fatCap: 'none',
+                nameTh: 'ฟิเลมิยอง / ฮิเระ (สันใน)', nameJp: 'ヒレ (フィレ)', romaji: 'Hire / Filet Mignon', nameIntl: 'Filet Mignon / Tenderloin / Tournedos',
+                muscle: 'Psoas Major (กล้ามเนื้อใต้กระดูกสันหลัง)',
+                grain: 'หั่นเป็นเหรียญทรงกระบอกหนา 3–4 ซม. ขวางแนวความยาว',
+                tenderness: 5, marbling: 2, beefiness: 4, temp: '52–55°C (Rare - Med Rare)', methods: ['steak', 'yakiniku'],
+                desc: 'กล้ามเนื้อที่วัวแทบไม่ได้ใช้งานเลยตลอดชีวิต ไขมันต่ำแต่นุ่มละลายในปาก มักย่างกับเนยกระเทียมโรสแมรีหรือพันเบคอนเพื่อเพิ่มความฉ่ำ'
+            },
+            {
+                id: 'hiremimi', zoneId: 'tenderloin', layer: 'deep', color: 0xd97706,
+                pos: [-0.42, 0.22, 0.23], scale: [0.46, 0.07, 0.07], rot: [0, 0, 0],
+                shapeType: 'chain_strip', shapeLabel: 'เส้นกล้ามเนื้อข้างมัดสันใน', marblePattern: 'coarse_streak', grainAngle: 10, fatCap: 'silver_skin',
+                nameTh: 'หูสันใน (ฮิเระมิมิ / ฮิโมะ)', nameJp: 'ヒレミミ (ヒモ)', romaji: 'Hire-mimi / Himo', nameIntl: 'Tenderloin Chain / Side Muscle',
+                muscle: 'Psoas Minor (กล้ามเนื้อเส้นเล็กข้างสันใน)',
+                grain: 'เลาะพังผืดเงินออกแล้วหั่นเป็นท่อนพอดีคำ',
+                tenderness: 4, marbling: 4, beefiness: 5, temp: '55–58°C', methods: ['yakiniku', 'steak'],
+                desc: 'กล้ามเนื้อเส้นเล็กที่เกาะอยู่ข้างมัดสันใน มีไขมันแทรกและรสเนื้อเข้มข้นกว่าตัวสันในหลัก เป็นเมนูแรร์ยอดฮิตในร้านยากินิกุ'
+            },
+            {
+                id: 'ichibo', zoneId: 'rump', layer: 'outer', color: 0xdc2626,
+                pos: [-1.14, 0.52, 0.28], scale: [0.36, 0.18, 0.22], rot: [0, -0.1, 0.2],
+                shapeType: 'deckle_cap', shapeLabel: 'ทรงสามเหลี่ยมโค้งคลุมไขมันหนา', marblePattern: 'dense_frost', grainAngle: 20, fatCap: 'top_fat',
+                nameTh: 'อิจิโบะ / พิคานย่า (ฝาครอบสะโพก)', nameJp: 'イチボ', romaji: 'Ichibo', nameIntl: 'Picanha / Top Sirloin Cap / Rump Cap',
+                muscle: 'Biceps Femoris (ส่วนปลายบนสุดของสะโพก)',
+                grain: 'มีชั้นไขมันหนาคลุมด้านบน บั้งไขมันแล้วหั่นขวางเสี้ยนตอนทาน',
+                tenderness: 4, marbling: 4, beefiness: 5, temp: '54–57°C (Medium Rare)', methods: ['steak', 'yakiniku'],
+                desc: 'เนื้ออันดับหนึ่งของบราซิล (Churrasco) และชิ้นแรร์ของญี่ปุ่น เคลื่อนไหวน้อยที่สุดในกลุ่มสะโพก ให้นาบด้านไขมันลงย่างก่อนเพื่อดึงกลิ่นหอมเฉพาะตัว'
+            },
+            {
+                id: 'ranpu', zoneId: 'rump', layer: 'outer', color: 0xb91c1c,
+                pos: [-0.96, 0.42, 0.34], scale: [0.36, 0.28, 0.20], rot: [0, -0.05, 0.1],
+                shapeType: 'pillow_block', shapeLabel: 'ก้อนเนื้อแดงหนาไร้กระดูก', marblePattern: 'fine_velvet', grainAngle: 15, fatCap: 'top_fat',
+                nameTh: 'รัมป์ (สะโพกบนส่วนกลาง)', nameJp: 'ランプ', romaji: 'Ranpu', nameIntl: 'Rump / Top Sirloin Butt',
+                muscle: 'Gluteus Medius (กล้ามเนื้อสะโพกส่วนกลาง)',
+                grain: 'เส้นใยละเอียดสม่ำเสมอ เนื้อแดงแน่นไร้กระดูก',
+                tenderness: 4, marbling: 3, beefiness: 5, temp: '54–56°C (Rare - Med Rare)', methods: ['steak', 'yakiniku'],
+                desc: 'อยู่ถัดจากสันนอก (Satoin) เป็นสวรรค์ของคนรักเนื้อแดง (Akami) ที่นุ่มละมุนและรสชาติอูมามิเข้มข้นโดยไม่เลี่ยนไขมัน'
+            },
+            {
+                id: 'tomosankaku', zoneId: 'rump', layer: 'outer', color: 0xef4444,
+                pos: [-0.94, 0.16, 0.42], scale: [0.34, 0.22, 0.12], rot: [0, -0.1, -0.15],
+                shapeType: 'triangle_tip', shapeLabel: 'ทรงสามเหลี่ยมบูมเมอแรง (Tri-Tip)', marblePattern: 'dense_frost', grainAngle: 35, fatCap: 'none',
+                nameTh: 'โทโมะซังคาคุ / ไตรทิป', nameJp: 'トモサンカク', romaji: 'Tomosankaku', nameIntl: 'Tri-Tip / Bottom Sirloin Triangle',
+                muscle: 'Tensor Fasciae Latae (กล้ามเนื้อสามเหลี่ยมสะโพกล่าง)',
+                grain: 'ลายเส้นใยเปลี่ยนทิศทางกลางชิ้น (รูปตัว Y) ต้องตัดแบ่งครึ่งก่อนหั่นขวางเสี้ยน',
+                tenderness: 4, marbling: 4, beefiness: 5, temp: '55–58°C (Medium Rare)', methods: ['yakiniku', 'steak'],
+                desc: 'เนื้อทรงสามเหลี่ยมที่เป็นจุดไขมันแทรกสวยที่สุดในโซนขาหลัง เป็นพระเอกของ Santa Maria BBQ ในแคลิฟอร์เนียและยากินิกุเกรดพรีเมียม'
+            },
+            {
+                id: 'shinshin', zoneId: 'round', layer: 'deep', color: 0xf43f5e,
+                pos: [-1.18, 0.04, 0.30], scale: [0.28, 0.24, 0.18], rot: [0, 0, 0],
+                shapeType: 'knuckle_core', shapeLabel: 'ก้อนกลมแกนกลางชินทามะ (4 มัด)', marblePattern: 'fine_velvet', grainAngle: 10, fatCap: 'none',
+                nameTh: 'ชินชิน (แกนกลางชินทามะ)', nameJp: 'シンシン (シンタマ)', romaji: 'Shinshin', nameIntl: 'Knuckle Center / Sirloin Tip Center',
+                muscle: 'Rectus Femoris (แกนกลางของก้อน Shintama)',
+                grain: 'เส้นใยละเอียดมากเป็นพิเศษ ไร้พังผืดแทรก',
+                tenderness: 5, marbling: 3, beefiness: 5, temp: '53–56°C (Rare - Med Rare)', methods: ['yakiniku', 'steak', 'shabu'],
+                desc: 'ส่วนใจกลางของก้อน Shintama (ลูกมะพร้าว) ได้รับการยกย่องว่านุ่มละมุนและมีรสหวานของเนื้อแดงบริสุทธิ์ที่สุดในโซน Momo เหมาะปิ้งกึ่งสุกกึ่งดิบ'
+            },
+            {
+                id: 'kamenoko', zoneId: 'round', layer: 'outer', color: 0x9f1239,
+                pos: [-1.16, 0.04, 0.44], scale: [0.30, 0.24, 0.10], rot: [0, -0.1, 0],
+                shapeType: 'knuckle_shell', shapeLabel: 'ทรงโค้งคล้ายกระดองเต่า', marblePattern: 'lean_grain', grainAngle: 15, fatCap: 'silver_skin',
+                nameTh: 'คาเมะโนะโกะ (กระดองเต่า)', nameJp: 'カメノコ (シンタマ)', romaji: 'Kamenoko', nameIntl: 'Knuckle Side / Vastus Lateralis',
+                muscle: 'Vastus Lateralis (ส่วนข้างของ Shintama)',
+                grain: 'เนื้อแดงล้วนไร้ไขมันแทรก ต้องสไลซ์บางขวางเสี้ยนเพื่อไม่ให้เหนียว',
+                tenderness: 3, marbling: 1, beefiness: 5, temp: '54–56°C', methods: ['yakiniku', 'shabu'],
+                desc: 'ตั้งชื่อตามรูปทรงที่คล้ายกระดองเต่า เป็นเนื้อแดงลีน 100% ไขมันต่ำมากและอุดมด้วยธาตุเหล็ก นิยมปิ้งไฟแรงระยะสั้นๆ หรือทำเนื้อทาทากิ'
+            },
+            {
+                id: 'hiuchi', zoneId: 'round', layer: 'inner', color: 0xe11d48,
+                pos: [-1.06, 0.16, 0.36], scale: [0.26, 0.20, 0.12], rot: [0, -0.1, -0.1],
+                shapeType: 'triangle_tip', shapeLabel: 'ทรงหินเหล็กไฟแทรกไขมัน', marblePattern: 'dense_frost', grainAngle: 30, fatCap: 'none',
+                nameTh: 'ฮิอุจิ (หินเหล็กไฟ / ชินทามะแทรกมัน)', nameJp: 'ヒウチ (シンタマ)', romaji: 'Hiuchi', nameIntl: 'Tri-Tip / Knuckle Marbled Cap',
+                muscle: 'Tensor Fasciae Latae (ชื่อเรียกฝั่งคันไซของ Tomosankaku)',
+                grain: 'หั่นขวางเส้นใยเป็นชิ้นบางพอดีคำสำหรับปิ้งย่าง',
+                tenderness: 4, marbling: 5, beefiness: 4, temp: '55–58°C', methods: ['yakiniku', 'steak'],
+                desc: 'ชื่อเรียกในแถบโอซาก้า/คันไซเพราะรูปทรงคล้ายหินเหล็กไฟ (Hiuchi) มีลายไขมันแทรกหนาแน่นราวกับคารูบิแต่ให้รสสัมผัสเนื้อแดงที่สะอาดกว่า'
+            },
+            {
+                id: 'uchimomo', zoneId: 'round', layer: 'deep', color: 0x881337,
+                pos: [-1.42, 0.14, 0.16], scale: [0.36, 0.44, 0.18], rot: [0, 0, 0.1],
+                shapeType: 'pillow_block', shapeLabel: 'ก้อนเนื้อแดงใหญ่สะโพกด้านใน', marblePattern: 'lean_grain', grainAngle: 10, fatCap: 'silver_skin',
+                nameTh: 'อุจิโมโมะ (สะโพกใน)', nameJp: '内もも (ウチモモ)', romaji: 'Uchimomo', nameIntl: 'Top Round / Inside Round',
+                muscle: 'Semimembranosus (กล้ามเนื้อต้นขาด้านใน)',
+                grain: 'ก้อนใหญ่เส้นใยสม่ำเสมอ สไลซ์บางเฉียบขวางเสี้ยน',
+                tenderness: 3, marbling: 2, beefiness: 4, temp: '54–56°C (Roast Beef)', methods: ['shabu', 'braise'],
+                desc: 'เนื้อสะโพกด้านในเป็นก้อนเนื้อแดงลีนขนาดใหญ่ นุ่มกว่าสะโพกนอก เหมาะมากสำหรับทำ Roast Beef อบไฟอ่อนแล้วสไลซ์บาง หรือสไลซ์ชาบู'
+            },
+            {
+                id: 'sotomomo', zoneId: 'round', layer: 'outer', color: 0x701a3c,
+                pos: [-1.46, 0.12, 0.36], scale: [0.36, 0.46, 0.16], rot: [0, -0.1, 0.12],
+                shapeType: 'cone_taper', shapeLabel: 'ก้อนสะโพกนอก & หัวเสือทรงกระบอก', marblePattern: 'lean_grain', grainAngle: 15, fatCap: 'silver_skin',
+                nameTh: 'โซโตะโมโมะ (สะโพกนอก / หัวเสือ)', nameJp: '外もも・シキンボ', romaji: 'Sotomomo / Shikinbo', nameIntl: 'Bottom Round & Eye of Round',
+                muscle: 'Biceps Femoris (Lower) & Semitendinosus',
+                grain: 'เส้นใยแน่นและลีนมาก ต้องสไลซ์บางเฉียบหรือตุ๋น/ซูวี',
+                tenderness: 2, marbling: 1, beefiness: 4, temp: '54°C (Sous-vide) / 90°C (ตุ๋น)', methods: ['braise', 'shabu'],
+                desc: 'กล้ามเนื้อขาหลังด้านนอกและลูกมะพร้าวทรงกระบอก (Eye of Round) ไขมันน้อยมาก เหมาะทำซูวี 6–8 ชม. สไลซ์บางสำหรับเฝอเนื้อ หรือทำเนื้อตุ๋น'
+            },
+            {
+                id: 'sankakubara', zoneId: 'brisket_plate', layer: 'inner', color: 0xf43f5e,
+                pos: [0.64, 0.08, 0.42], scale: [0.36, 0.24, 0.14], rot: [0, 0.08, -0.1],
+                shapeType: 'triangle_tip', shapeLabel: 'ทรงสามเหลี่ยมซี่โครงหน้า (Tokujo Karubi)', marblePattern: 'dense_frost', grainAngle: 20, fatCap: 'none',
+                nameTh: 'ซันคาคุบาระ (โทคุโจ คารูบิ)', nameJp: '三角バラ (特上カルビ)', romaji: 'Sankaku Bara', nameIntl: 'Chuck Short Rib / Boneless Short Rib',
+                muscle: 'Serratus Ventralis (ยอดสามเหลี่ยมซี่โครงซี่ที่ 1–6)',
+                grain: 'ลายไขมันแทรกถี่ระดับเกล็ดหิมะ หั่นชิ้นสี่เหลี่ยมหนาปานกลางขวางเสี้ยน',
+                tenderness: 5, marbling: 5, beefiness: 5, temp: '55–58°C (Medium Rare)', methods: ['yakiniku', 'steak'],
+                desc: 'ราชาแห่งคารูบิที่ร้านยากินิกุใช้เสิร์ฟเป็น Tokujo Karubi (特上カルビ) รูปทรงสามเหลี่ยม ลายไขมันแทรกหนาแน่นที่สุดในโซนซี่โครง ละลายในปากทันทีที่กัด',
+                adjacentSides: [
+                    { side: 'เกรด Tokujo Karubi (特上カルビ - คารูบิพิเศษ)', detail: 'ตัดจากยอดสามเหลี่ยม Sankaku Bara (ซี่โครงซี่ที่ 1–6) ลายไขมันเกล็ดหิมะหนาแน่นระดับ A5 ละลายในปาก' },
+                    { side: 'เทียบกับ Jyo Karubi (上カルビ - คารูบิชั้นดี)', detail: 'มักตัดจาก Kainomi (Flap Meat) หรือร่องซี่โครง Nakaochi ให้สมดุลความฉ่ำและความนุ่มของเนื้อแดง' },
+                    { side: 'เทียบกับ Karubi ธรรมดา (並カルビ)', detail: 'ตัดจากพื้นท้องส่วนกลาง Tatebara (Short Plate) มีชั้นไขมันสลับเนื้อแดงชัดเจน หอมมันเข้มข้น' }
+                ]
+            },
+            {
+                id: 'brisket', zoneId: 'brisket_plate', layer: 'outer', color: 0xb45309,
+                pos: [0.92, -0.24, 0.30], scale: [0.56, 0.24, 0.24], rot: [0, 0.1, -0.1],
+                shapeType: 'brisket_slab', shapeLabel: 'แผ่นหน้าอกหนา 2 ชั้น (Point & Flat)', marblePattern: 'layered_karubi', grainAngle: 25, fatCap: 'top_fat',
+                nameTh: 'เสือร้องไห้ / บริสเก็ต (พอยท์ & แฟลต)', nameJp: 'マエバラ (ブリスケ)', romaji: 'Kata-bara / Burisuke', nameIntl: 'Brisket (Point Cut & Flat Cut)',
+                muscle: 'Pectoralis Profundus & Superficialis (กล้ามเนื้อหน้าอก)',
+                grain: 'ทิศทางเส้นใยชั้น Point และ Flat ตัดกัน ต้องสังเกตแนวเส้นใยก่อนหั่นขวาง',
+                tenderness: 2, marbling: 4, beefiness: 5, temp: '92–95°C (BBQ) / 68°C (สไลซ์ย่าง)', methods: ['braise', 'yakiniku'],
+                desc: 'ราชาแห่ง Texas Smoked BBQ (Low & Slow 10–14 ชม.) แบ่งเป็นชั้น Flat ที่ลีนและชั้น Point ที่ฉ่ำมัน หรือสไลซ์บางเฉียบสำหรับย่างเสือร้องไห้และชาบู'
+            },
+            {
+                id: 'karubi', zoneId: 'brisket_plate', layer: 'outer', color: 0xd97706,
+                pos: [0.24, -0.24, 0.42], scale: [0.64, 0.24, 0.14], rot: [0, 0, 0],
+                shapeType: 'plate_layered', shapeLabel: 'แผ่นพื้นท้องชั้นไขมันสลับเนื้อแดง', marblePattern: 'layered_karubi', grainAngle: 15, fatCap: 'none',
+                nameTh: 'คารูบิ / พื้นท้อง (ทาเตะบาระ)', nameJp: 'カルビ (タテバラ)', romaji: 'Karubi / Tatebara', nameIntl: 'Short Plate / Beef Belly',
+                muscle: 'Cutaneous Trunci & External Oblique (ชายโครงส่วนกลาง)',
+                grain: 'ชั้นไขมันสลับเนื้อแดงสวยงาม หั่นชิ้นพอดีคำหรือสไลซ์บาง',
+                tenderness: 4, marbling: 5, beefiness: 5, temp: '62–68°C', methods: ['yakiniku', 'shabu'],
+                desc: 'พระเอกประจำร้านปิ้งย่างญี่ปุ่นและข้าวหน้าเนื้อ (Gyudon) มีชั้นไขมันและเนื้อแดงสลับกันชัดเจน ให้ความหอมมันและรสชาติหวานฉ่ำ',
+                adjacentSides: [
+                    { side: 'เกรด Nami Karubi (並カルビ - คารูบิมาตรฐาน)', detail: 'ใช้เนื้อพื้นท้อง Tatebara (Short Plate) ที่มีชั้นไขมันสลับเนื้อแดงชัดเจน ราคาย่อมเยาและหอมมันเมื่อย่างไฟแรง' },
+                    { side: 'อัปเกรดเป็น Jyo Karubi (上カルビ)', detail: 'ขยับขึ้นไปใช้ส่วน Kainomi (ชายโครงติดสันใน) หรือซี่โครงติดกระดูก Hon-Karubi ที่นุ่มและมีไขมันแทรกละเอียดกว่า' },
+                    { side: 'ระดับสูงสุด Tokujo Karubi (特上カルビ)', detail: 'ใช้ยอดสามเหลี่ยม Sankaku Bara (Chuck Short Rib) ที่มีลายหินอ่อนแทรกทั่วทั้งชิ้น' }
+                ]
+            },
+            {
+                id: 'harami', zoneId: 'brisket_plate', layer: 'deep', color: 0xe11d48,
+                pos: [0.22, 0.02, 0.26], scale: [0.54, 0.10, 0.18], rot: [0, 0, -0.15],
+                shapeType: 'diaphragm_strip', shapeLabel: 'แผ่นกระบังลมเส้นใยหยาบเรียงขวาง', marblePattern: 'coarse_streak', grainAngle: 85, fatCap: 'silver_skin',
+                nameTh: 'ฮารามิ (กระบังลมด้านนอก)', nameJp: 'ハラミ', romaji: 'Harami', nameIntl: 'Outside Skirt Steak',
+                muscle: 'Costal Diaphragm (กล้ามเนื้อกระบังลมติดซี่โครง)',
+                grain: 'เส้นใยหยาบเรียงตามขวางของแผ่นเนื้อ ตัดแบ่งท่อนแล้วหั่นขวางเสี้ยนอย่างเคร่งครัด',
+                tenderness: 4, marbling: 4, beefiness: 5, temp: '56–60°C (Medium Rare)', methods: ['yakiniku', 'steak'],
+                desc: 'เมนูยอดฮิตอันดับต้นๆ ในร้านยากินิกุ มีรสเนื้อเข้มข้นมาก นุ่มฉ่ำ และดูดซับซอสหมักได้ดีเยี่ยม นิยมย่างไฟแรงหรือทำ Fajitas'
+            },
+            {
+                id: 'sagari', zoneId: 'brisket_plate', layer: 'deep', color: 0xf43f5e,
+                pos: [-0.18, 0.08, 0.08], scale: [0.34, 0.14, 0.16], rot: [0, 0, -0.1],
+                shapeType: 'hanger_v', shapeLabel: 'ทรงตัว V ขั้วกระบังลม (มีเอ็นกลาง)', marblePattern: 'coarse_streak', grainAngle: 35, fatCap: 'center_tendon',
+                nameTh: 'ซาการิ / อองเกลต์ (ขั้วกระบังลม)', nameJp: 'サガリ', romaji: 'Sagari', nameIntl: 'Hanger Steak / Onglet (Butcher’s Steak)',
+                muscle: 'Crura of Diaphragm (กล้ามเนื้อยึดกระบังลมกับกระดูกสันหลัง)',
+                grain: 'มีเส้นเอ็นแข็งพาดกลางยาวตลอดชิ้น ต้องเลาะแยก 2 ซีกแล้วหั่นขวางเสี้ยน',
+                tenderness: 4, marbling: 3, beefiness: 5, temp: '54–57°C (Medium Rare)', methods: ['steak', 'yakiniku'],
+                desc: '1 ตัวมีเพียงชิ้นเดียว ได้ฉายาว่า Butcher’s Steak เพราะคนแล่เนื้อมักเก็บไว้กินเอง ไขมันน้อยกว่าฮารามิแต่นุ่มเด้งและรสเนื้อจัดจ้านมาก'
+            },
+            {
+                id: 'kainomi', zoneId: 'flank', layer: 'inner', color: 0xea580c,
+                pos: [-0.56, 0.04, 0.34], scale: [0.42, 0.22, 0.14], rot: [0, -0.05, 0.15],
+                shapeType: 'bavette_fan', shapeLabel: 'ทรงเปลือกหอย / ใบบัว (Flap Meat)', marblePattern: 'coarse_streak', grainAngle: 35, fatCap: 'silver_skin',
+                nameTh: 'ไคโนมิ / บาวีต (ชายโครงติดสันใน)', nameJp: 'カイノミ', romaji: 'Kainomi', nameIntl: 'Bavette d’Aloyau / Bottom Sirloin Flap Meat',
+                muscle: 'Obliquus Internus Abdominis (รอยต่อระหว่างพื้นท้องกับสันใน/สะโพก)',
+                grain: 'ลายเสี้ยนหยาบและบิดเปลี่ยนองศาจากหัวไปหาง ควรตัดแบ่งครึ่งก่อนหั่นขวางเสี้ยน',
+                tenderness: 5, marbling: 4, beefiness: 5, temp: '54–57°C (Medium Rare)', methods: ['steak', 'yakiniku'],
+                desc: 'ชิ้นส่วนยอดฮิตในร้านบิสโทรฝรั่งเศส (Steak Frites) และยากินิกุ (Jyo Karubi) ทรงคล้ายเปลือกหอย ผสานความนุ่มของสันในเข้ากับความฉ่ำของคารูบิ',
+                adjacentSides: [
+                    { side: 'ฝั่งชิดสันสะโพก (Sirloin) และสันใน (Tenderloin)', detail: 'หนาและนุ่มที่สุด เส้นใยคลายตัวและมีไขมันแทรกตามร่องเสี้ยนสวย เหมาะตัดสเต๊กหนาหรือเสิร์ฟเป็น Jyo Karubi (上カルビ)' },
+                    { side: 'ฝั่งชิดสันนอก (Striploin)', detail: 'รสเนื้อเข้มข้นและแน่นขึ้น มีพังผืดบางๆ เคลือบผิวต้องลอกออกก่อนย่างทั้งชิ้น' },
+                    { side: 'ฝั่งลงไปหาพื้นท้อง (Flank / Navel)', detail: 'แผ่นบางลง เส้นใยทอดยาวเป็นเส้นตรง บังคับต้องหั่นเฉียง 45° ขวางเสี้ยนเท่านั้น' }
+                ]
+            },
+            {
+                id: 'sasami', zoneId: 'flank', layer: 'outer', color: 0xc2410c,
+                pos: [-0.54, -0.22, 0.36], scale: [0.48, 0.18, 0.10], rot: [0, -0.08, 0.12],
+                shapeType: 'flank_flat', shapeLabel: 'แผ่นแบนรีเส้นใยขนานยาว (Flank)', marblePattern: 'flank_fibers', grainAngle: 5, fatCap: 'silver_skin',
+                nameTh: 'ซาซามิ / แฟลงก์สเต๊ก (ใบบัว)', nameJp: 'ササミ (フランク)', romaji: 'Sasami / Furanku', nameIntl: 'Flank Steak / Bavette de Flanchet',
+                muscle: 'Rectus Abdominis (กล้ามเนื้อหน้าท้องส่วนล่าง)',
+                grain: 'เส้นใยยาวขนานกันชัดเจนมาก ต้องหั่นเฉียง 45 องศาขวางเส้นใยเป็นชิ้นบาง',
+                tenderness: 3, marbling: 2, beefiness: 5, temp: '54–57°C (Medium Rare)', methods: ['steak', 'yakiniku'],
+                desc: 'เนื้อแผ่นแบนลีนไขมันต่ำแต่รสเนื้อเข้มข้นมาก หัวใจสำคัญคือห้ามปรุงสุกเกิน Medium Rare พักเนื้อ 10 นาทีแล้วหั่นเฉียงขวางเสี้ยนทันที'
+            },
+            {
+                id: 'sune', zoneId: 'shank_tail', layer: 'outer', color: 0x4b5563,
+                pos: [0.98, -0.58, 0.35], scale: [0.18, 0.44, 0.18], rot: [0, 0, 0],
+                shapeType: 'shank_drum', shapeLabel: 'ท่อนน่องลายแทรกเอ็นคอลลาเจน', marblePattern: 'coarse_streak', grainAngle: 0, fatCap: 'silver_skin',
+                nameTh: 'น่องลาย / ออสโซบูโก (ซูเนะ)', nameJp: 'スネ (チマキ)', romaji: 'Sune / Chimaki', nameIntl: 'Beef Shank / Osso Buco',
+                muscle: 'Gastrocnemius & Digital Flexor (กล้ามเนื้อน่องหน้า/หลัง)',
+                grain: 'อุดมไปด้วยเอ็นและคอลลาเจน หั่นขวางแนวเส้นเอ็นหรือตัดขวางติดกระดูกไขกระดูก',
+                tenderness: 2, marbling: 1, beefiness: 5, temp: '90–94°C (ตุ๋น 2.5–3 ชม.)', methods: ['braise'],
+                desc: 'กล้ามเนื้อขาส่วนล่างที่มีลายเอ็นใสแทรก เมื่อตุ๋นไฟอ่อนคอลลาเจนจะเปลี่ยนเป็นเจลาตินนุ่มเด้ง หากตัดขวางติดกระดูกคือเมนูอิตาลี Osso Buco'
+            },
+            {
+                id: 'oxtail', zoneId: 'shank_tail', layer: 'outer', color: 0x6b7280,
+                pos: [-1.84, 0.05, 0.0], scale: [0.14, 0.56, 0.14], rot: [0, 0, 0.18],
+                shapeType: 'oxtail_taper', shapeLabel: 'ท่อนข้อกระดูกหางเรียวลงปลาย', marblePattern: 'coarse_streak', grainAngle: 0, fatCap: 'top_fat',
+                nameTh: 'หางวัว (เทรุ / ออกซ์เทล)', nameJp: 'テール (牛テール)', romaji: 'Teru', nameIntl: 'Oxtail / Queue de Boeuf',
+                muscle: 'Caudal Muscles & Tail Vertebrae (กล้ามเนื้อรอบกระดูกหาง)',
+                grain: 'ตัดตามข้อกระดูกเป็นท่อน เคี่ยวไฟอ่อนจนเนื้อร่อนจากกระดูก',
+                tenderness: 2, marbling: 3, beefiness: 5, temp: '90–95°C (ตุ๋น 3–4 ชม.)', methods: ['braise'],
+                desc: 'อุดมด้วยเจลาตินและไขกระดูก ให้รสชาติน้ำซุปที่เข้มข้นและหวานกลมกล่อมที่สุด นิยมทำซุปหางวัว (Tail Soup) สตูว์ไวน์แดง หรือต้มแซ่บ'
+            }
+        ];
+
+        const COMPARE_MATRIX = [
+            {
+                zone: 'เกรดเมนูยากินิคุ (Karubi Grading)',
+                jp: 'Karubi (ธรรมดา) → Jyo Karubi (ชั้นดี) → Tokujo Karubi (Sankaku Bara)',
+                intl: 'Short Plate → Flap Meat (Kainomi) → Chuck Short Rib',
+                tip: 'Karubi = ชายโครงทั่วไป, Jyo Karubi = Kainomi/ร่องซี่โครง และ Tokujo Karubi = Sankaku Bara ลายเกล็ดหิมะ',
+                zoneId: 'brisket_plate'
+            },
+            {
+                zone: 'ส่วนหัว ลิ้น & คอ',
+                jp: 'Tan (4 ส่วน), Tsurami, Neck',
+                intl: 'Beef Tongue, Beef Cheek, Neck',
+                tip: 'ญี่ปุ่นแยกลิ้นวัวออกเป็น 4 เกรด (Tan-moto นุ่มสุด) และนำแก้มวัว (Tsurami) มาสไลซ์บางปิ้งย่าง',
+                zoneId: 'neck_head'
+            },
+            {
+                zone: 'สันคอ & หัวไหล่',
+                jp: 'Misuji, Zabuton, Kurimi, Togarashi, Koune',
+                intl: 'Flat Iron, Denver, Teres Major, Chuck Tender',
+                tip: 'Misuji = Flat Iron (Oyster Blade), Zabuton = Denver Steak และ Kurimi = Teres Major (Petite Tender)',
+                zoneId: 'chuck'
+            },
+            {
+                zone: 'ซี่โครง & สันแหลม',
+                jp: 'Riburosu, Ribu Kaburi, Maki, Nakaochi',
+                intl: 'Ribeye (Tomahawk), Ribeye Cap, Rib Finger, Short Ribs',
+                tip: 'Ribu Kaburi คือ Ribeye Cap (Spinalis Dorsi) ส่วนที่นุ่มที่สุดในตัววัว',
+                zoneId: 'rib'
+            },
+            {
+                zone: 'สันนอก & สันใน',
+                jp: 'Satoin, Hire, Chateaubriand, Hire-mimi',
+                intl: 'Striploin (NY Strip), T-Bone, Filet Mignon',
+                tip: 'ญี่ปุ่นเลาะกระดูกแยก Satoin กับ Hire ส่วนสากลตัดขวางติดกระดูกเป็น T-Bone & Porterhouse',
+                zoneId: 'loin'
+            },
+            {
+                zone: 'สะโพก & ขาหลัง',
+                jp: 'Ichibo, Ranpu, Tomosankaku, Shintama (Shinshin/Kamenoko)',
+                intl: 'Picanha, Rump, Tri-Tip, Sirloin Tip (Knuckle), Round',
+                tip: 'Ichibo = Picanha, Tomosankaku = Tri-Tip และ Shintama = Sirloin Tip / Knuckle',
+                zoneId: 'rump'
+            },
+            {
+                zone: 'อก พื้นท้อง & สวาป',
+                jp: 'Kata-bara, Karubi, Harami, Sagari, Kainomi, Sasami',
+                intl: 'Brisket, Short Plate, Outside Skirt, Onglet (Hanger), Bavette, Flank',
+                tip: 'Kainomi = Bavette d’Aloyau (Flap Meat), Harami = Outside Skirt และ Sagari = Hanger Steak (Onglet)',
+                zoneId: 'flank'
+            }
+        ];
+
+        const QUIZ_BANK = [
+            { q: 'ชิ้นส่วน "Bavette d’Aloyau (Flap Meat)" ตรงกับชื่อเรียกใดในระบบญี่ปุ่น?', hint: 'อยู่รอยต่อระหว่างพื้นท้องกับสันใน ทรงคล้ายเปลือกหอย', opts: ['Kainomi (ไคโนมิ)', 'Misuji (มิซุจิ)', 'Zabuton (ซาบุตง)', 'Sasami (ซาซามิ)'], ans: 0, exp: 'Bavette d’Aloyau (Flap Meat) คือ Kainomi (ไคโนมิ) ที่ผสานความนุ่มของสันในเข้ากับความฉ่ำของคารูบิ' },
+            { q: 'ชิ้นส่วนใดที่ร้านยากินิกุมักนำมาเสิร์ฟเป็น "Tokujo Karubi (特上カルビ)"?', hint: 'ยอดสามเหลี่ยมของซี่โครงหน้าซี่ที่ 1–6 ไขมันแทรกหนาแน่นที่สุด', opts: ['Sankaku Bara (ซันคาคุบาระ)', 'Tsurami (สึรามิ)', 'Kamenoko (คาเมะโนะโกะ)', 'Sune (ซูเนะ)'], ans: 0, exp: 'Sankaku Bara คือยอดสามเหลี่ยมของซี่โครงหน้าที่มีลายไขมันเกล็ดหิมะสวยที่สุดในโซนซี่โครง' },
+            { q: 'สเต๊ก "Flat Iron" (Oyster Blade) ตรงกับชิ้นส่วนใดในร้านยากินิกุญี่ปุ่น?', hint: 'ซ่อนอยู่ในกระดูกสะบักไหล่ มีเส้นเอ็นบางพาดกลาง', opts: ['Misuji (มิซุจิ)', 'Ichibo (อิจิโบะ)', 'Ranpu (รัมป์)', 'Koune (โคอุเนะ)'], ans: 0, exp: 'Flat Iron Steak ได้จากการนำ Misuji (ใบพาย) มาแล่แนวนอนเพื่อเลาะเส้นเอ็นตรงกลางออก' },
+            { q: '"Onglet" หรือ "Hanger Steak" (Butcher’s Steak) ตรงกับชื่อใดในระบบญี่ปุ่น?', hint: 'กล้ามเนื้อขั้วกระบังลมที่มีเพียงชิ้นเดียวต่อวัว 1 ตัว', opts: ['Sagari (ซาการิ)', 'Harami (ฮารามิ)', 'Tsurami (สึรามิ)', 'Tan-shita (ทังชิตะ)'], ans: 0, exp: 'Hanger Steak / Onglet คือ Sagari (ซาการิ) ขั้วกระบังลมที่นุ่มเด้งและรสเนื้อจัดจ้าน' },
+            { q: 'ชิ้นส่วน "Shinshin" และ "Kamenoko" เป็นส่วนย่อยของก้อนกล้ามเนื้อใด?', hint: 'ตรงกับ Sirloin Tip หรือ Beef Knuckle ในระบบสากล', opts: ['Shintama (ชินทามะ)', 'Riburosu (ริบุโรสึ)', 'Kata Rosu (คาตะโรสึ)', 'Maebara (มาเอะบาระ)'], ans: 0, exp: 'Shintama (ลูกมะพร้าวขาหลัง) แยกย่อยได้เป็น Shinshin (นุ่มมาก), Kamenoko (ลีน 100%) และ Hiuchi' },
+            { q: 'ส่วนฝาครอบด้านบนของริบอาย (Spinalis Dorsi) ที่นุ่มที่สุด มีชื่อภาษาญี่ปุ่นว่าอะไร?', hint: 'อยู่ด้านบนสุดของก้อน Riburosu', opts: ['Ribu Kaburi (ริบุคาบุริ)', 'Ribu Shin (ริบุชิน)', 'Maki (มากิ)', 'Nakaochi (นากาโอจิ)'], ans: 0, exp: 'Ribu Kaburi คือ Ribeye Cap (Spinalis Dorsi) ที่เชฟทั่วโลกยกย่องว่านุ่มและรสเข้มข้นที่สุด' },
+            { q: '"Picanha" (พิคานย่า) เนื้อย่างอันดับ 1 ของบราซิล ตรงกับชื่อเรียกใดในญี่ปุ่น?', hint: 'อยู่ปลายด้านบนสุดของสะโพก มีชั้นไขมันคลุมด้านบน', opts: ['Ichibo (อิจิโบะ)', 'Tomosankaku (โทโมะซังคาคุ)', 'Uchimomo (อุจิโมโมะ)', 'Sotomomo (โซโตะโมโมะ)'], ans: 0, exp: 'Picanha (Top Sirloin Cap) คือชิ้นเดียวกับ Ichibo (อิจิโบะ) ในระบบญี่ปุ่น' },
+            { q: '"Denver Steak" (Chuck Flap) ตรงกับชิ้นส่วนใดของวากิวญี่ปุ่น?', hint: 'แปลว่า "เบาะรองนั่ง" ในโตเกียว', opts: ['Zabuton (ซาบุตง)', 'Kurimi (คุริมิ)', 'Togarashi (โทการาชิ)', 'Karubi (คารูบิ)'], ans: 0, exp: 'Denver Steak คือ Zabuton (ซาบุตง) หรือ Haneshita ที่อยู่ใต้กระดูกสะบักและมีลายหินอ่อนหนาแน่น' },
+            { q: '"Teres Major" (Petite Tender) ที่นุ่มเกือบเท่าสันใน ตรงกับโซนใดของวัว?', hint: 'ซ่อนอยู่ในหัวไหล่และขาหน้าตอนบน', opts: ['Chuck / Kata (หัวไหล่)', 'Round / Momo (ขาหลัง)', 'Flank (สวาป)', 'Shank (น่อง)'], ans: 0, exp: 'Teres Major (Kurimi) ซ่อนอยู่ในโซนหัวไหล่ (Chuck/Kata) ไม่ได้ใช้รับน้ำหนักจึงนุ่มมาก' },
+            { q: 'ในลิ้นวัว 4 ส่วน (Gyutan) ส่วนใดที่นุ่มและมีไขมันแทรกมากที่สุด?', hint: 'อยู่ด้านในสุดของลิ้น เคลื่อนไหวน้อยที่สุด', opts: ['Tan-moto (โคนลิ้น)', 'Tan-naka (กลางลิ้น)', 'Tan-saki (ปลายลิ้น)', 'Tan-shita (ใต้ลิ้น)'], ans: 0, exp: 'Tan-moto (โคนลิ้น) เคลื่อนไหวน้อยที่สุด จึงนุ่มละมุนและมีไขมันแทรกสวยงาม' },
+            { q: '"Koune (โคอุเนะ)" เมนูขึ้นชื่อของฮิโรชิมะ ตัดแต่งมาจากส่วนใด?', hint: 'มีชั้นไขมันสีขาวกรอบและคอลลาเจนสูง', opts: ['อกหน้าส่วนติดหัวไหล่', 'ปลายสันใน', 'แก้มวัว', 'น่องหลัง'], ans: 0, exp: 'Koune คือส่วนอกหน้าติดหัวไหล่ (Anterior Brisket Deckle) นิยมสไลซ์บางปิ้งให้ขอบกรอบ' },
+            { q: '"Outside Skirt Steak" ตรงกับชื่อเรียกใดในร้านยากินิกุ?', hint: 'กล้ามเนื้อกระบังลมติดซี่โครง', opts: ['Harami (ฮารามิ)', 'Sagari (ซาการิ)', 'Kainomi (ไคโนมิ)', 'Tatebara (ทาเตะบาระ)'], ans: 0, exp: 'Outside Skirt Steak คือ Harami (ฮารามิ) เมนูยอดฮิตในร้านปิ้งย่างญี่ปุ่น' },
+            { q: '"Tri-Tip" (สามเหลี่ยมสะโพกล่าง) ตรงกับชื่อเรียกใดในญี่ปุ่น?', hint: 'ฝั่งคันไซเรียกว่า Hiuchi', opts: ['Tomosankaku (โทโมะซังคาคุ)', 'Ichibo (อิจิโบะ)', 'Shinshin (ชินชิน)', 'Ranpu (รัมป์)'], ans: 0, exp: 'Tri-Tip คือ Tomosankaku (โทโมะซังคาคุ) หรือ Hiuchi ในแถบคันไซ' },
+            { q: '"Chateaubriand (ชาโตบริยองด์)" คือส่วนใดของมัดเนื้อสันใน (Hire)?', hint: '1 ตัวมีเพียง ~600–800 กรัม', opts: ['แกนกลางที่หนาที่สุดของสันใน', 'หูสันในด้านข้าง', 'ปลายแหลมของสันใน', 'ส่วนติดกระดูกทีโบน'], ans: 0, exp: 'Chateaubriand คือส่วนกลางที่หนาและนุ่มสม่ำเสมอที่สุดของมัดสันใน (Psoas Major)' },
+            { q: '"Tsurami (สึรามิ)" คือชิ้นส่วนใดของวัว?', hint: 'กล้ามเนื้อ Masseter ที่ใช้เคี้ยวเอื้อง', opts: ['แก้มวัว (Beef Cheek)', 'หางวัว (Oxtail)', 'น่องลาย (Shank)', 'คอวัว (Neck)'], ans: 0, exp: 'Tsurami คือแก้มวัว อุดมด้วยคอลลาเจนและรสเนื้อเข้มข้น' },
+            { q: '"Nakaochi Karubi (นากาโอจิ)" หรือ Geta คือเนื้อจากตำแหน่งใด?', hint: 'เลาะออกมาเป็นเส้นยาวระหว่างกระดูก', opts: ['เนื้อร่องซี่โครง (Rib Finger)', 'เนื้อใต้ลิ้น', 'เนื้อสันนอกติดมัน', 'เนื้อสะโพกนอก'], ans: 0, exp: 'Nakaochi Karubi คือ Rib Finger (Intercostal) ที่เลาะจากร่องระหว่างกระดูกซี่โครง' },
+            { q: 'สเต๊ก "Porterhouse" แตกต่างจาก "T-Bone" อย่างไร?', hint: 'ดูที่ขนาดของฝั่งเนื้อสันใน (Tenderloin)', opts: ['Porterhouse มีชิ้นสันในใหญ่กว่า', 'Porterhouse ไม่มีกระดูก', 'T-Bone ตัดจากส่วนหัวไหล่', 'Porterhouse ใช้เนื้อสะโพก'], ans: 0, exp: 'Porterhouse ตัดจากส่วนท้ายของ Short Loin ทำให้มีขนาดของเนื้อสันใน (Tenderloin) ใหญ่กว่า T-Bone' },
+            { q: 'ข้อใดคือเทคนิคการหั่นที่สำคัญที่สุดสำหรับ "Flank Steak (Sasami)"?', hint: 'เส้นใยยาวขนานกันชัดเจนมาก', opts: ['หั่นเฉียงขวางเส้นใยเป็นชิ้นบาง', 'หั่นตามยาวขนานเส้นใย', 'หั่นลูกเต๋าหนา 3 ซม.', 'ไม่ต้องพักเนื้อหลังย่าง'], ans: 0, exp: 'Flank Steak มีเส้นใยยาวและเหนียวหากหั่นผิด ต้องพักเนื้อแล้วหั่นเฉียง 45 องศาขวางเส้นใย' },
+            { q: 'เมนูอิตาลีคลาสสิก "Osso Buco" ใช้ชิ้นส่วนใดของวัว?', hint: 'หั่นขวางติดกระดูกที่มีไขกระดูกตรงกลาง', opts: ['น่องวัว (Beef Shank / Sune)', 'ซี่โครงหน้า (Chuck Ribs)', 'หางวัว (Oxtail)', 'สะโพกใน (Top Round)'], ans: 0, exp: 'Osso Buco คือ Cross-Cut Beef Shank (น่องวัวตัดขวางติดกระดูก) ตุ๋นไฟอ่อนจนนุ่มร่อน' },
+            { q: 'ข้อใดคือชื่อเรียกของ "Striploin / New York Strip" ในระบบญี่ปุ่น?', hint: 'ระวังสับสนกับคำว่า Sirloin ของอเมริกา', opts: ['Satoin (サーロイン)', 'Ranpu (ランプ)', 'Riburosu (リブロース)', 'Kata Rosu (カタロース)'], ans: 0, exp: 'ในญี่ปุ่นและอังกฤษเรียกเนื้อสันนอก (Striploin) ว่า Satoin / Sirloin ส่วน Sirloin ของอเมริกาจะตรงกับ Ranpu/Ichibo' },
+            { q: 'ในร้านยากินิกุญี่ปุ่น "Jyo Karubi (上カルビ)" มักคัดเลือกมาจากชิ้นส่วนใด?', hint: 'อยู่รอยต่อระหว่างพื้นท้องกับสันใน ทรงคล้ายเปลือกหอย (Bavette)', opts: ['Kainomi (ไคโนมิ / Flap Meat)', 'Tan-saki (ปลายลิ้น)', 'Uchimomo (สะโพกใน)', 'Neck (คอวัว)'], ans: 0, exp: 'Jyo Karubi (คารูบิชั้นดี) นิยมใช้ Kainomi (Bavette d’Aloyau) หรือเนื้อร่องซี่โครง Nakaochi เพราะนุ่มและฉ่ำกว่าพื้นท้องทั่วไป' },
+            { q: 'หากต้องการทำเมนู "Roast Beef" สไตล์อังกฤษหรือญี่ปุ่นด้วยเนื้อแดงลีนก้อนใหญ่ ควรเลือกชิ้นส่วนใด?', hint: 'กล้ามเนื้อต้นขาด้านในก้อนใหญ่ เส้นใยสม่ำเสมอ', opts: ['Uchimomo (สะโพกใน / Top Round)', 'Koune (ไขมันกรอบอกหน้า)', 'Nakaochi (ร่องซี่โครง)', 'Tsurami (แก้มวัว)'], ans: 0, exp: 'Uchimomo (สะโพกใน / Inside Round) เป็นก้อนเนื้อแดงลีนขนาดใหญ่ที่นุ่มกว่าสะโพกนอก เหมาะสำหรับอบ Roast Beef แล้วสไลซ์บาง' }
+        ];
+
+        function loadStorage() {
+            try {
+                const favs = localStorage.getItem('bcm3d_favorites');
+                if (favs) state.favorites = JSON.parse(favs);
+                const hs = localStorage.getItem('bcm3d_highscore');
+                if (hs) state.highScore = parseInt(hs, 10) || 0;
+            } catch (e) {}
+        }
+
+        function saveStorage() {
+            try {
+                localStorage.setItem('bcm3d_favorites', JSON.stringify(state.favorites));
+                localStorage.setItem('bcm3d_highscore', String(state.highScore));
+            } catch (e) {}
+        }
+
+        function applyOrganicSculpt(geo, seedVal = 1, amp = 0.055) {
+            geo.computeVertexNormals();
+            const pos = geo.attributes.position;
+            const norm = geo.attributes.normal;
+            const v = new THREE.Vector3();
+            const n = new THREE.Vector3();
+
+            for (let i = 0; i < pos.count; i++) {
+                v.fromBufferAttribute(pos, i);
+                n.fromBufferAttribute(norm, i);
+
+                const wave1 = Math.sin(v.x * 4.2 + seedVal) * Math.cos(v.y * 4.8 + seedVal * 0.7);
+                const wave2 = Math.sin(v.z * 5.5 + v.x * 3.1 - seedVal) * 0.5;
+                const taper = 1.0 - Math.min(0.28, Math.pow(Math.abs(v.x) * 0.65, 2.2));
+
+                v.y *= taper;
+                v.z *= (0.88 + 0.14 * Math.cos(v.x * 2.5));
+                v.addScaledVector(n, (wave1 + wave2) * amp);
+
+                pos.setXYZ(i, v.x, v.y, v.z);
+            }
+            geo.computeVertexNormals();
+            return geo;
+        }
+
+        function createButcherCutGeometry(shapeType) {
+            let geo;
+            switch (shapeType) {
+                case 'pillow_block': {
+                    geo = new THREE.BoxGeometry(1.32, 0.78, 0.44, 18, 12, 8);
+                    applyOrganicSculpt(geo, 11, 0.05);
+                    break;
+                }
+                case 'paddle_blade': {
+                    const s = new THREE.Shape();
+                    s.moveTo(-0.78, 0.02);
+                    s.bezierCurveTo(-0.42, 0.50, 0.36, 0.46, 0.76, 0.09);
+                    s.quadraticCurveTo(0.84, 0.0, 0.76, -0.09);
+                    s.bezierCurveTo(0.36, -0.46, -0.42, -0.50, -0.78, 0.02);
+                    geo = new THREE.ExtrudeGeometry(s, { depth: 0.22, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.07, bevelSegments: 5, curveSegments: 20 });
+                    geo.center();
+                    applyOrganicSculpt(geo, 22, 0.032);
+                    break;
+                }
+                case 'triangle_tip': {
+                    const s = new THREE.Shape();
+                    s.moveTo(-0.74, -0.34);
+                    s.bezierCurveTo(-0.25, -0.12, 0.25, -0.14, 0.74, -0.30);
+                    s.bezierCurveTo(0.50, 0.24, 0.16, 0.54, 0.02, 0.54);
+                    s.bezierCurveTo(-0.18, 0.52, -0.46, 0.20, -0.74, -0.34);
+                    geo = new THREE.ExtrudeGeometry(s, { depth: 0.26, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.07, bevelSegments: 5, curveSegments: 20 });
+                    geo.center();
+                    applyOrganicSculpt(geo, 33, 0.035);
+                    break;
+                }
+                case 'bavette_fan': {
+                    const s = new THREE.Shape();
+                    s.moveTo(-0.74, -0.20);
+                    s.bezierCurveTo(-0.34, 0.44, 0.40, 0.48, 0.76, 0.12);
+                    s.bezierCurveTo(0.68, -0.26, 0.14, -0.40, -0.74, -0.20);
+                    geo = new THREE.ExtrudeGeometry(s, { depth: 0.24, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 5, curveSegments: 20 });
+                    geo.center();
+                    applyOrganicSculpt(geo, 44, 0.038);
+                    break;
+                }
+                case 'cylinder_tender': {
+                    const pts = [];
+                    for (let i = 0; i <= 16; i++) {
+                        const t = i / 16;
+                        const y = (t - 0.5) * 1.42;
+                        const r = 0.29 * Math.sin(Math.pow(t, 0.85) * Math.PI) + 0.08;
+                        pts.push(new THREE.Vector2(r, y));
+                    }
+                    geo = new THREE.LatheGeometry(pts, 24);
+                    geo.rotateZ(Math.PI / 2);
+                    applyOrganicSculpt(geo, 55, 0.025);
+                    break;
+                }
+                case 'cone_taper': {
+                    const pts = [];
+                    for (let i = 0; i <= 16; i++) {
+                        const t = i / 16;
+                        const y = (t - 0.5) * 1.48;
+                        const r = (0.34 * (1 - t * 0.68)) * Math.sin(t * Math.PI * 0.88 + 0.15);
+                        pts.push(new THREE.Vector2(Math.max(0.03, r), y));
+                    }
+                    geo = new THREE.LatheGeometry(pts, 24);
+                    geo.rotateZ(Math.PI / 2);
+                    applyOrganicSculpt(geo, 66, 0.028);
+                    break;
+                }
+                case 'tongue_root':
+                case 'tongue_mid':
+                case 'tongue_tip': {
+                    const scaleFactor = shapeType === 'tongue_root' ? 1.0 : shapeType === 'tongue_mid' ? 0.82 : 0.62;
+                    const pts = [];
+                    for (let i = 0; i <= 14; i++) {
+                        const t = i / 14;
+                        const y = (t - 0.5) * 1.02;
+                        const r = (0.38 * scaleFactor) * (1 - t * (shapeType === 'tongue_tip' ? 0.72 : 0.22));
+                        pts.push(new THREE.Vector2(Math.max(0.03, r), y));
+                    }
+                    geo = new THREE.LatheGeometry(pts, 22);
+                    geo.rotateZ(Math.PI / 2);
+                    geo.scale(1, 0.68, 1.05);
+                    applyOrganicSculpt(geo, 77, 0.02);
+                    break;
+                }
+                case 'deckle_cap': {
+                    const s = new THREE.Shape();
+                    s.moveTo(-0.76, -0.14);
+                    s.bezierCurveTo(-0.35, 0.46, 0.35, 0.46, 0.76, -0.14);
+                    s.bezierCurveTo(0.32, 0.14, -0.32, 0.14, -0.76, -0.14);
+                    geo = new THREE.ExtrudeGeometry(s, { depth: 0.46, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 4, curveSegments: 20 });
+                    geo.center();
+                    applyOrganicSculpt(geo, 88, 0.03);
+                    break;
+                }
+                case 'rib_finger': {
+                    geo = new THREE.BoxGeometry(1.46, 0.24, 0.26, 16, 6, 6);
+                    applyOrganicSculpt(geo, 105, 0.032);
+                    break;
+                }
+                case 'tbone_wedge': {
+                    const s = new THREE.Shape();
+                    s.moveTo(-0.46, -0.42);
+                    s.lineTo(0.56, -0.35);
+                    s.bezierCurveTo(0.68, 0.08, 0.52, 0.34, 0.40, 0.44);
+                    s.lineTo(-0.38, 0.32);
+                    s.bezierCurveTo(-0.56, 0.02, -0.52, -0.25, -0.46, -0.42);
+                    geo = new THREE.ExtrudeGeometry(s, { depth: 0.44, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 4, curveSegments: 18 });
+                    geo.center();
+                    applyOrganicSculpt(geo, 112, 0.025);
+                    break;
+                }
+                case 'strip_block':
+                case 'ribeye_log': {
+                    const s = new THREE.Shape();
+                    s.moveTo(-0.68, -0.34);
+                    s.bezierCurveTo(-0.25, -0.40, 0.35, -0.38, 0.70, -0.26);
+                    s.bezierCurveTo(0.78, -0.05, 0.76, 0.24, 0.62, 0.36);
+                    s.bezierCurveTo(0.20, 0.44, -0.32, 0.42, -0.68, 0.28);
+                    s.bezierCurveTo(-0.78, 0.10, -0.76, -0.18, -0.68, -0.34);
+                    geo = new THREE.ExtrudeGeometry(s, { depth: 0.50, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.07, bevelSegments: 5, curveSegments: 20 });
+                    geo.center();
+                    applyOrganicSculpt(geo, 121, 0.032);
+                    break;
+                }
+                case 'knuckle_core': {
+                    geo = new THREE.SphereGeometry(0.48, 28, 22);
+                    geo.scale(1.48, 0.94, 0.86);
+                    applyOrganicSculpt(geo, 131, 0.036);
+                    break;
+                }
+                case 'knuckle_shell': {
+                    geo = new THREE.SphereGeometry(0.52, 26, 20, 0, Math.PI * 2, 0, Math.PI * 0.56);
+                    geo.scale(1.36, 0.86, 1.12);
+                    geo.center();
+                    applyOrganicSculpt(geo, 141, 0.034);
+                    break;
+                }
+                case 'flank_flat':
+                case 'plate_layered':
+                case 'brisket_slab':
+                case 'short_rib_slab': {
+                    geo = new THREE.BoxGeometry(1.44, 0.28, 0.68, 18, 8, 10);
+                    applyOrganicSculpt(geo, 151, 0.042);
+                    break;
+                }
+                case 'diaphragm_strip':
+                case 'chain_strip': {
+                    geo = new THREE.BoxGeometry(1.50, 0.22, 0.34, 18, 6, 8);
+                    applyOrganicSculpt(geo, 161, 0.036);
+                    break;
+                }
+                case 'hanger_v': {
+                    const s = new THREE.Shape();
+                    s.moveTo(-0.66, 0.36);
+                    s.quadraticCurveTo(-0.28, -0.15, 0, -0.36);
+                    s.quadraticCurveTo(0.28, -0.15, 0.66, 0.36);
+                    s.lineTo(0.35, 0.46);
+                    s.quadraticCurveTo(0.14, 0.14, 0, 0.02);
+                    s.quadraticCurveTo(-0.14, 0.14, -0.35, 0.46);
+                    s.closePath();
+                    geo = new THREE.ExtrudeGeometry(s, { depth: 0.32, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 4, curveSegments: 16 });
+                    geo.center();
+                    applyOrganicSculpt(geo, 171, 0.028);
+                    break;
+                }
+                case 'shank_drum':
+                case 'oxtail_taper': {
+                    const pts = [];
+                    for (let i = 0; i <= 16; i++) {
+                        const t = i / 16;
+                        const y = (t - 0.5) * 1.38;
+                        const r = shapeType === 'oxtail_taper'
+                            ? 0.36 * (1 - t * 0.68)
+                            : 0.25 + 0.13 * Math.sin(t * Math.PI);
+                        pts.push(new THREE.Vector2(Math.max(0.05, r), y));
+                    }
+                    geo = new THREE.LatheGeometry(pts, 22);
+                    applyOrganicSculpt(geo, 181, 0.026);
+                    break;
+                }
+                default: {
+                    geo = new THREE.SphereGeometry(0.48, 26, 20);
+                    geo.scale(1.36, 0.92, 0.86);
+                    applyOrganicSculpt(geo, 191, 0.04);
+                    break;
+                }
+            }
+            return geo;
+        }
+
+        const meatTextureCache = {};
+
+        function getPhotorealisticMeatMaps(cut, mbIdx) {
+            const cacheKey = `${cut.id}_mb${mbIdx}`;
+            if (meatTextureCache[cacheKey]) return meatTextureCache[cacheKey];
+
+            const mbObj = MB_LEVELS[mbIdx];
+            const size = 512;
+
+            const cCol = document.createElement('canvas');
+            cCol.width = size; cCol.height = size;
+            const ctx = cCol.getContext('2d');
+
+            const cBump = document.createElement('canvas');
+            cBump.width = size; cBump.height = size;
+            const bctx = cBump.getContext('2d');
+
+            let seed = cut.id.split('').reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 17) + mbIdx * 97;
+            const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+            const grad = ctx.createLinearGradient(0, 0, size, size);
+            grad.addColorStop(0, mbObj.meatBase);
+            grad.addColorStop(0.5, mbObj.meatLight);
+            grad.addColorStop(1, mbObj.meatBase);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, size, size);
+
+            bctx.fillStyle = '#707070';
+            bctx.fillRect(0, 0, size, size);
+
+            ctx.save();
+            bctx.save();
+            const rad = ((cut.grainAngle || 15) * Math.PI) / 180;
+            ctx.translate(size / 2, size / 2); ctx.rotate(rad); ctx.translate(-size / 2, -size / 2);
+            bctx.translate(size / 2, size / 2); bctx.rotate(rad); bctx.translate(-size / 2, -size / 2);
+
+            const isCoarse = ['flank_fibers', 'coarse_streak'].includes(cut.marblePattern);
+            const fiberStep = isCoarse ? 8 : 4.5;
+
+            for (let y = -160; y < size + 160; y += fiberStep) {
+                const dark = rand() > 0.45;
+                ctx.strokeStyle = dark ? 'rgba(38, 4, 12, 0.44)' : 'rgba(255, 165, 180, 0.16)';
+                ctx.lineWidth = isCoarse ? 2.4 : 1.3;
+                ctx.beginPath();
+                ctx.moveTo(-160, y);
+                ctx.bezierCurveTo(140, y + (rand() - 0.5) * 14, 360, y + (rand() - 0.5) * 14, size + 160, y);
+                ctx.stroke();
+
+                bctx.strokeStyle = dark ? '#383838' : '#b8b8b8';
+                bctx.lineWidth = isCoarse ? 2.2 : 1.2;
+                bctx.beginPath();
+                bctx.moveTo(-160, y);
+                bctx.lineTo(size + 160, y);
+                bctx.stroke();
+            }
+
+            const naturalMult = cut.marblePattern === 'lean_grain' ? 0.32
+                : cut.marblePattern === 'fine_velvet' ? 0.65
+                : cut.marblePattern === 'dense_frost' || cut.marblePattern === 'ribeye_eye' ? 1.28
+                : 1.0;
+
+            const effectiveDensity = mbObj.density * naturalMult;
+            const veinClusters = Math.floor(165 * effectiveDensity) + 18;
+
+            ctx.strokeStyle = mbObj.fatColor;
+            ctx.fillStyle = mbObj.fatColor;
+            bctx.strokeStyle = '#e5e5e5';
+            bctx.fillStyle = '#e5e5e5';
+
+            for (let i = 0; i < veinClusters; i++) {
+                let vx = (rand() * 1.4 - 0.2) * size;
+                let vy = (rand() * 1.4 - 0.2) * size;
+                const thick = (1.1 + rand() * 1.8) * mbObj.veinThickness;
+
+                ctx.lineWidth = thick;
+                ctx.globalAlpha = 0.88;
+                bctx.lineWidth = thick;
+
+                ctx.beginPath();
+                bctx.beginPath();
+                ctx.moveTo(vx, vy);
+                ctx.moveTo(vx, vy);
+
+                const steps = 3 + Math.floor(rand() * 3);
+                for (let s = 0; s < steps; s++) {
+                    vx += (rand() - 0.2) * 26;
+                    vy += (rand() - 0.5) * 18;
+                    ctx.lineTo(vx, vy);
+                    bctx.lineTo(vx, vy);
+                }
+                ctx.stroke();
+                bctx.stroke();
+
+                if (effectiveDensity > 0.45) {
+                    const rx = (2.5 + rand() * 5.5) * mbObj.veinThickness;
+                    const ry = (1.2 + rand() * 2.5) * mbObj.veinThickness;
+                    ctx.beginPath();
+                    ctx.ellipse(vx, vy, rx, ry, rand() * Math.PI, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    bctx.beginPath();
+                    bctx.ellipse(vx, vy, rx, ry, 0, 0, Math.PI * 2);
+                    bctx.fill();
+                }
+            }
+            ctx.restore();
+            bctx.restore();
+
+            if (cut.marblePattern === 'layered_karubi' || cut.marblePattern === 'fat_band_heavy') {
+                for (let band = 1; band <= 3; band++) {
+                    const by = (size / 4) * band;
+                    const bh = (12 + effectiveDensity * 14);
+                    ctx.fillStyle = 'rgba(255, 251, 235, 0.90)';
+                    ctx.fillRect(0, by - bh / 2, size, bh);
+                    bctx.fillStyle = '#dcdcdc';
+                    bctx.fillRect(0, by - bh / 2, size, bh);
+                }
+            }
+
+            if (cut.id === 'shinshin' || cut.id === 'kamenoko' || cut.id === 'hiuchi') {
+                ctx.strokeStyle = 'rgba(255, 251, 235, 0.92)';
+                ctx.lineWidth = 7;
+                ctx.beginPath();
+                ctx.moveTo(size * 0.5, 0); ctx.quadraticCurveTo(size * 0.45, size * 0.5, size * 0.52, size);
+                ctx.moveTo(0, size * 0.48); ctx.quadraticCurveTo(size * 0.5, size * 0.55, size, size * 0.46);
+                ctx.stroke();
+            }
+
+            if (cut.fatCap === 'top_fat') {
+                const fatGrad = ctx.createLinearGradient(0, 0, 0, 96);
+                fatGrad.addColorStop(0, '#fffbeb');
+                fatGrad.addColorStop(0.75, '#fef3c7');
+                fatGrad.addColorStop(1, 'rgba(254, 243, 199, 0)');
+                ctx.fillStyle = fatGrad;
+                ctx.fillRect(0, 0, size, 96);
+                bctx.fillStyle = '#efefef';
+                bctx.fillRect(0, 0, size, 80);
+            } else if (cut.fatCap === 'center_tendon') {
+                ctx.fillStyle = 'rgba(248, 250, 252, 0.95)';
+                ctx.fillRect(0, size / 2 - 14, size, 28);
+                bctx.fillStyle = '#ffffff';
+                bctx.fillRect(0, size / 2 - 14, size, 28);
+            } else if (cut.fatCap === 'silver_skin') {
+                ctx.fillStyle = 'rgba(226, 232, 240, 0.34)';
+                ctx.fillRect(0, 0, size, 110);
+            }
+
+            if (cut.id === 'sune') {
+                ctx.fillStyle = '#f8fafc';
+                ctx.beginPath();
+                ctx.arc(size / 2, size / 2, 78, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#fda4af';
+                ctx.beginPath();
+                ctx.arc(size / 2, size / 2, 46, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            const map = new THREE.CanvasTexture(cCol);
+            const bumpMap = new THREE.CanvasTexture(cBump);
+            map.wrapS = map.wrapT = bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+
+            const result = { map, bumpMap };
+            meatTextureCache[cacheKey] = result;
+            return result;
+        }
+
+        function createCompositeCutMesh(cut, mbIdx, isForCow = false) {
+            const group = new THREE.Group();
+            const maps = getPhotorealisticMeatMaps(cut, mbIdx);
+
+            const meatMat = new THREE.MeshStandardMaterial({
+                map: maps.map, bumpMap: maps.bumpMap, bumpScale: 0.028,
+                roughness: 0.32, metalness: 0.04, transparent: true, opacity: 1.0
+            });
+
+            const mainGeo = createButcherCutGeometry(cut.shapeType);
+            const mainMesh = new THREE.Mesh(mainGeo, meatMat);
+            mainMesh.userData = { cutId: cut.id, isMeatPart: true };
+            group.add(mainMesh);
+
+            const boneMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.42, transparent: true, opacity: 1.0 });
+            const fatCapMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.28, transparent: true, opacity: 1.0 });
+
+            if (cut.id === 'ribeye' || cut.id === 'short_ribs') {
+                const ribCount = cut.id === 'ribeye' ? 1 : 4;
+                for (let r = 0; r < ribCount; r++) {
+                    const boneGeo = new THREE.CylinderGeometry(0.05, 0.068, cut.id === 'ribeye' ? 1.38 : 0.82, 12);
+                    boneGeo.rotateZ(0.42);
+                    const rib = new THREE.Mesh(boneGeo, boneMat);
+                    const xOff = ribCount === 1 ? 0.38 : -0.42 + r * 0.28;
+                    rib.position.set(xOff, -0.42, -0.22);
+                    rib.userData = { cutId: cut.id, isMeatPart: true };
+                    group.add(rib);
+                }
+            } else if (cut.id === 'tbone') {
+                const stem = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.88, 0.50), boneMat);
+                stem.position.set(-0.08, 0.0, 0);
+                const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.12, 0.50), boneMat);
+                topBar.position.set(0.05, 0.40, 0);
+                stem.userData = topBar.userData = { cutId: cut.id, isMeatPart: true };
+                group.add(stem, topBar);
+            } else if (cut.id === 'ichibo' || cut.id === 'striploin' || cut.id === 'ranpu') {
+                const capGeo = createButcherCutGeometry(cut.shapeType);
+                capGeo.scale(1.01, 0.24, 1.01);
+                const capMesh = new THREE.Mesh(capGeo, fatCapMat);
+                capMesh.position.set(0, 0.31, 0);
+                capMesh.userData = { cutId: cut.id, isMeatPart: true };
+                group.add(capMesh);
+            } else if (cut.id === 'sune') {
+                const outerBone = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.38, 16), boneMat);
+                const marrowMat = new THREE.MeshStandardMaterial({ color: 0xfda4af, roughness: 0.25, transparent: true, opacity: 1.0 });
+                const marrow = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.39, 14), marrowMat);
+                outerBone.userData = marrow.userData = { cutId: cut.id, isMeatPart: true };
+                group.add(outerBone, marrow);
+            } else if (cut.id === 'oxtail') {
+                for (let d = -2; d <= 2; d++) {
+                    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.26 - d * 0.02, 0.28 - d * 0.02, 0.05, 16), boneMat);
+                    disc.position.set(0, d * 0.24, 0);
+                    disc.userData = { cutId: cut.id, isMeatPart: true };
+                    group.add(disc);
+                }
+            }
+
+            if (isForCow) {
+                const box = new THREE.Box3().setFromObject(group);
+                const size = new THREE.Vector3();
+                box.getSize(size);
+                const sx = (cut.scale[0] * 1.18) / Math.max(size.x, 0.05);
+                const sy = (cut.scale[1] * 1.18) / Math.max(size.y, 0.05);
+                const sz = (cut.scale[2] * 1.18) / Math.max(size.z, 0.05);
+                group.scale.set(sx, sy, sz);
+                group.userData = { cutId: cut.id, baseScale: new THREE.Vector3(sx, sy, sz) };
+            }
+
+            return group;
+        }
+
+        let scene, camera, renderer, controls;
+        let cowGroup, muscleMeshes = {};
+        let targetCamPos = new THREE.Vector3(0.1, 0.45, 3.7);
+        let targetLookAt = new THREE.Vector3(0.05, 0.05, 0);
+        let isCameraAnimating = false;
+        let raycaster = new THREE.Raycaster();
+        let pointer = new THREE.Vector2();
+        let pointerDownPos = { x: 0, y: 0 };
+
+        function init3DScene() {
+            const wrapper = document.getElementById('canvas-wrapper');
+            const w = wrapper.clientWidth || 360;
+            const h = wrapper.clientHeight || 310;
+
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 50);
+            camera.position.copy(targetCamPos);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+            renderer.setSize(w, h);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            wrapper.insertBefore(renderer.domElement, wrapper.firstChild);
+
+            scene.add(new THREE.HemisphereLight(0xffffff, 0x1e293b, 0.95));
+            const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.95);
+            dirLight1.position.set(4, 6, 5);
+            scene.add(dirLight1);
+
+            const dirLight2 = new THREE.DirectionalLight(0xfbbf24, 0.45);
+            dirLight2.position.set(-4, -2, -4);
+            scene.add(dirLight2);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.07;
+            controls.enablePan = false;
+            controls.minDistance = 1.65;
+            controls.maxDistance = 6.2;
+            controls.target.copy(targetLookAt);
+            controls.autoRotate = false;
+            controls.autoRotateSpeed = 1.6;
+            controls.addEventListener('start', () => { isCameraAnimating = false; });
+
+            cowGroup = new THREE.Group();
+            scene.add(cowGroup);
+
+            buildCowTranslucentShell();
+            buildCowSkeleton();
+            build3DMuscleMeshes();
+            buildGroundGrid();
+
+            const dom = renderer.domElement;
+            dom.addEventListener('pointerdown', (e) => { pointerDownPos = { x: e.clientX, y: e.clientY }; });
+            dom.addEventListener('pointerup', (e) => {
+                if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) < 8) handle3DTap(e);
+            });
+
+            window.addEventListener('resize', onWindowResize);
+            animate3D();
+        }
+
+        function buildGroundGrid() {
+            const grid = new THREE.GridHelper(5.5, 18, 0x334155, 0x1e293b);
+            grid.position.y = -1.15;
+            grid.material.transparent = true;
+            grid.material.opacity = 0.35;
+            scene.add(grid);
+        }
+
+        function buildCowTranslucentShell() {
+            const skinMat = new THREE.MeshPhysicalMaterial({
+                color: 0x94a3b8, transparent: true, opacity: 0.11,
+                roughness: 0.25, metalness: 0.05, depthWrite: false, side: THREE.DoubleSide
+            });
+            const contourMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.20 });
+            const featureMat = new THREE.MeshPhysicalMaterial({ color: 0xcbd5e1, transparent: true, opacity: 0.16, roughness: 0.35, depthWrite: false });
+
+            const stations = [
+                [-1.76,  0.34, 0.16, 0.18, 0.1],
+                [-1.66,  0.26, 0.44, 0.42, 0.2],
+                [-1.48,  0.22, 0.58, 0.54, 0.25],
+                [-1.24,  0.20, 0.64, 0.58, 0.25],
+                [-0.96,  0.18, 0.65, 0.57, 0.2],
+                [-0.66,  0.16, 0.64, 0.56, 0.15],
+                [-0.34,  0.14, 0.65, 0.58, 0.15],
+                [ 0.00,  0.12, 0.68, 0.61, 0.15],
+                [ 0.34,  0.11, 0.71, 0.63, 0.18],
+                [ 0.68,  0.10, 0.72, 0.61, 0.22],
+                [ 0.98,  0.14, 0.73, 0.58, 0.32],
+                [ 1.24,  0.16, 0.64, 0.50, 0.30],
+                [ 1.48,  0.30, 0.48, 0.38, 0.25],
+                [ 1.72,  0.40, 0.36, 0.28, 0.15],
+                [ 1.94,  0.38, 0.28, 0.24, 0.10],
+                [ 2.18,  0.30, 0.20, 0.18, 0.05],
+                [ 2.38,  0.23, 0.13, 0.14, 0.0]
+            ];
+
+            const radialSegs = 28;
+            const positions = [];
+            const indices = [];
+
+            stations.forEach((st) => {
+                const [x, cy, ry, rz, arch] = st;
+                for (let r = 0; r <= radialSegs; r++) {
+                    const theta = (r / radialSegs) * Math.PI * 2;
+                    const sinT = Math.sin(theta);
+                    const cosT = Math.cos(theta);
+
+                    let localY = sinT * ry;
+                    if (sinT > 0) localY += Math.pow(sinT, 2.5) * arch * 0.22;
+                    else localY *= (x > 0.2 ? 1.08 : (x < -0.7 ? 0.84 : 1.02));
+
+                    const widthPinch = sinT > 0.4 ? (1.0 - (sinT - 0.4) * 0.38) : 1.0;
+                    const localZ = cosT * rz * widthPinch;
+                    positions.push(x, cy + localY, localZ);
+                }
+            });
+
+            const ringStride = radialSegs + 1;
+            for (let s = 0; s < stations.length - 1; s++) {
+                for (let r = 0; r < radialSegs; r++) {
+                    const a = s * ringStride + r;
+                    const b = (s + 1) * ringStride + r;
+                    const c = (s + 1) * ringStride + (r + 1);
+                    const d = s * ringStride + (r + 1);
+                    indices.push(a, b, d, b, c, d);
+                }
+            }
+
+            const bodyGeo = new THREE.BufferGeometry();
+            bodyGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            bodyGeo.setIndex(indices);
+            bodyGeo.computeVertexNormals();
+            cowGroup.add(new THREE.Mesh(bodyGeo, skinMat));
+
+            stations.forEach((st, idx) => {
+                if (idx % 2 === 1) {
+                    const ringPts = [];
+                    for (let r = 0; r <= radialSegs; r++) {
+                        const i3 = (idx * ringStride + r) * 3;
+                        ringPts.push(new THREE.Vector3(positions[i3], positions[i3 + 1], positions[i3 + 2]));
+                    }
+                    cowGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ringPts), contourMat));
+                }
+            });
+
+            [-1, 1].forEach(side => {
+                const hornCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(1.88, 0.56, side * 0.16),
+                    new THREE.Vector3(1.94, 0.68, side * 0.34),
+                    new THREE.Vector3(2.08, 0.76, side * 0.42),
+                    new THREE.Vector3(2.22, 0.80, side * 0.36)
+                ]);
+                cowGroup.add(new THREE.Mesh(new THREE.TubeGeometry(hornCurve, 16, 0.032, 10, false), featureMat));
+
+                const earGeo = new THREE.SphereGeometry(0.11, 12, 10);
+                earGeo.scale(1.3, 0.45, 1.8);
+                const ear = new THREE.Mesh(earGeo, featureMat);
+                ear.position.set(1.82, 0.48, side * 0.30);
+                ear.rotation.set(side * 0.3, side * -0.4, 0);
+                cowGroup.add(ear);
+
+                const frontLegCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(0.96, -0.25, side * 0.34),
+                    new THREE.Vector3(0.98, -0.62, side * 0.35),
+                    new THREE.Vector3(0.96, -0.88, side * 0.35),
+                    new THREE.Vector3(1.00, -1.12, side * 0.35)
+                ]);
+                cowGroup.add(new THREE.Mesh(new THREE.TubeGeometry(frontLegCurve, 14, 0.095, 12, false), skinMat));
+
+                const hindLegCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(-1.32, -0.22, side * 0.35),
+                    new THREE.Vector3(-1.26, -0.56, side * 0.36),
+                    new THREE.Vector3(-1.42, -0.82, side * 0.36),
+                    new THREE.Vector3(-1.38, -1.12, side * 0.36)
+                ]);
+                cowGroup.add(new THREE.Mesh(new THREE.TubeGeometry(hindLegCurve, 14, 0.105, 12, false), skinMat));
+
+                const hoofGeo = new THREE.CylinderGeometry(0.08, 0.10, 0.09, 12);
+                const fHoof = new THREE.Mesh(hoofGeo, featureMat);
+                fHoof.position.set(1.00, -1.11, side * 0.35);
+                const hHoof = new THREE.Mesh(hoofGeo, featureMat);
+                hHoof.position.set(-1.38, -1.11, side * 0.36);
+                cowGroup.add(fHoof, hHoof);
+            });
+
+            const tailCurve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(-1.74, 0.36, 0),
+                new THREE.Vector3(-1.86, 0.12, 0),
+                new THREE.Vector3(-1.90, -0.28, 0.02),
+                new THREE.Vector3(-1.88, -0.62, 0.04)
+            ]);
+            cowGroup.add(new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 16, 0.028, 8, false), featureMat));
+        }
+
+        function build3DMuscleMeshes() {
+            Object.values(muscleMeshes).forEach(m => cowGroup.remove(m));
+            muscleMeshes = {};
+            SUB_CUTS.forEach(cut => {
+                const cutGroup = createCompositeCutMesh(cut, state.mbLevelIdx, true);
+                cutGroup.position.set(cut.pos[0], cut.pos[1], cut.pos[2]);
+                cutGroup.rotation.set(cut.rot[0], cut.rot[1], cut.rot[2]);
+                cowGroup.add(cutGroup);
+                muscleMeshes[cut.id] = cutGroup;
+            });
+            update3DMaterials();
+        }
+
+        function setGroupMaterialState(group, opacity, depthWrite, emissiveHex, emissiveInt) {
+            group.traverse(child => {
+                if (child.isMesh && child.material) {
+                    child.material.opacity = opacity;
+                    child.material.depthWrite = depthWrite;
+                    if (child.material.emissive) {
+                        child.material.emissive.setHex(emissiveHex);
+                        child.material.emissiveIntensity = emissiveInt;
+                    }
+                    child.material.needsUpdate = true;
+                }
+            });
+        }
+
+        function buildCowSkeleton() {
+            const boneMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.24, roughness: 0.45, depthWrite: false });
+            const skullGeo = new THREE.SphereGeometry(0.22, 16, 14);
+            skullGeo.scale(1.65, 0.92, 0.85);
+            const skull = new THREE.Mesh(skullGeo, boneMat);
+            skull.position.set(2.02, 0.35, 0);
+            skull.rotation.set(0, 0, -0.28);
+            cowGroup.add(skull);
+
+            const spineCurve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(1.86, 0.44, 0), new THREE.Vector3(1.42, 0.42, 0),
+                new THREE.Vector3(0.98, 0.66, 0), new THREE.Vector3(0.30, 0.66, 0),
+                new THREE.Vector3(-0.45, 0.64, 0), new THREE.Vector3(-1.15, 0.62, 0),
+                new THREE.Vector3(-1.68, 0.44, 0)
+            ]);
+            cowGroup.add(new THREE.Mesh(new THREE.TubeGeometry(spineCurve, 32, 0.048, 10, false), boneMat));
+
+            for (let i = 0; i < 9; i++) {
+                const bx = 0.96 - i * 0.14;
+                const bh = 0.22 - i * 0.014;
+                const proc = new THREE.Mesh(new THREE.BoxGeometry(0.04, bh, 0.03), boneMat);
+                proc.position.set(bx, 0.66 + bh * 0.45, 0);
+                proc.rotation.z = 0.25;
+                cowGroup.add(proc);
+            }
+
+            for (let i = 0; i < 11; i++) {
+                const x = 0.92 - i * 0.125;
+                const radiusZ = 0.42 + Math.sin((i / 10) * Math.PI) * 0.12;
+                [-1, 1].forEach(side => {
+                    const ribCurve = new THREE.CatmullRomCurve3([
+                        new THREE.Vector3(x, 0.62, side * 0.04),
+                        new THREE.Vector3(x - 0.02, 0.36, side * radiusZ),
+                        new THREE.Vector3(x - 0.05, 0.04, side * (radiusZ * 0.96)),
+                        new THREE.Vector3(x - 0.04, -0.34, side * (radiusZ * 0.48))
+                    ]);
+                    cowGroup.add(new THREE.Mesh(new THREE.TubeGeometry(ribCurve, 14, 0.018, 8, false), boneMat));
+                });
+            }
+
+            [-1, 1].forEach(side => {
+                const scap = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.48, 0.03), boneMat);
+                scap.position.set(0.98, 0.32, side * 0.42);
+                scap.rotation.set(0, 0, -0.35);
+                cowGroup.add(scap);
+
+                const pelv = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.032, 8, 16, Math.PI * 1.2), boneMat);
+                pelv.position.set(-1.26, 0.36, side * 0.28);
+                pelv.rotation.set(0.3, Math.PI / 2, 0.4);
+                cowGroup.add(pelv);
+
+                const fb = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.032, 0.95, 8), boneMat);
+                fb.position.set(0.98, -0.58, side * 0.35);
+                const hb = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.034, 1.02, 8), boneMat);
+                hb.position.set(-1.34, -0.55, side * 0.35);
+                cowGroup.add(fb, hb);
+            });
+        }
+
+        function update3DMaterials() {
+            const hasSelection = Boolean(state.selectedCutId);
+            const zoneFiltered = state.selectedZoneId !== 'all';
+
+            SUB_CUTS.forEach(cut => {
+                const group = muscleMeshes[cut.id];
+                if (!group) return;
+                const isSelected = cut.id === state.selectedCutId;
+                const inSelectedZone = cut.zoneId === state.selectedZoneId;
+                const base = group.userData.baseScale || new THREE.Vector3(1, 1, 1);
+
+                if (isSelected) {
+                    setGroupMaterialState(group, 1.0, true, 0x3b0710, 0.22);
+                    group.scale.set(base.x * 1.10, base.y * 1.10, base.z * 1.10);
+                } else if (hasSelection) {
+                    setGroupMaterialState(group, inSelectedZone ? 0.13 : 0.06, false, 0x000000, 0);
+                    group.scale.copy(base);
+                } else if (zoneFiltered) {
+                    const op = inSelectedZone ? 0.96 : 0.10;
+                    setGroupMaterialState(group, op, inSelectedZone, inSelectedZone ? 0x220408 : 0x000000, inSelectedZone ? 0.14 : 0);
+                    group.scale.copy(base);
+                } else {
+                    const op = cut.layer === 'outer' ? 0.95 : 0.78;
+                    setGroupMaterialState(group, op, true, 0x000000, 0);
+                    group.scale.copy(base);
+                }
+            });
+        }
+
+        function handle3DTap(event) {
+            const rect = renderer.domElement.getBoundingClientRect();
+            pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+            raycaster.setFromCamera(pointer, camera);
+            const hits = raycaster.intersectObjects(Object.values(muscleMeshes), true);
+            if (hits.length > 0) {
+                let obj = hits[0].object;
+                while (obj && !obj.userData.cutId) obj = obj.parent;
+                if (obj && obj.userData.cutId) selectCutIn3D(obj.userData.cutId);
+            }
+        }
+
+        function focusCameraOnCut(cut) {
+            if (!cut) return;
+            const [cx, cy, cz] = cut.pos;
+            targetLookAt.set(cx, cy - 0.1, cz);
+            const sideSign = cz >= 0 ? 1 : -1;
+            if (cut.id === 'oxtail') targetCamPos.set(-3.4, 0.5, 1.2);
+            else if (cut.zoneId === 'neck_head') targetCamPos.set(3.2, 0.65, 1.8 * sideSign);
+            else if (cut.layer === 'deep') targetCamPos.set(cx + 0.55, cy + 0.95, 2.35 * sideSign);
+            else targetCamPos.set(cx + 0.35, cy + 0.45, 2.45 * sideSign);
+            isCameraAnimating = true;
+        }
+
+        function setCameraPreset(preset) {
+            controls.autoRotate = false;
+            updateAutoRotateUI();
+            targetLookAt.set(0.05, 0.05, 0);
+            if (preset === 'side') targetCamPos.set(0.1, 0.45, 3.7);
+            else if (preset === 'top') targetCamPos.set(0.05, 3.85, 0.35);
+            else if (preset === 'rear') targetCamPos.set(-3.7, 0.55, 0.85);
+            else if (preset === 'front') targetCamPos.set(3.8, 0.55, 0.85);
+            isCameraAnimating = true;
+        }
+
+        function toggleAutoRotate() {
+            controls.autoRotate = !controls.autoRotate;
+            updateAutoRotateUI();
+        }
+
+        function updateAutoRotateUI() {
+            const btn = document.getElementById('btn-autorotate');
+            const txt = document.getElementById('autorotate-txt');
+            if (!btn || !txt) return;
+            if (controls && controls.autoRotate) {
+                btn.classList.add('is-active');
+                txt.textContent = 'กำลังหมุน';
+            } else {
+                btn.classList.remove('is-active');
+                txt.textContent = 'หมุน 360°';
+            }
+        }
+
+        function onWindowResize() {
+            const wrapper = document.getElementById('canvas-wrapper');
+            if (wrapper && renderer && camera) {
+                const w = wrapper.clientWidth;
+                const h = wrapper.clientHeight;
+                if (w > 0 && h > 0) {
+                    camera.aspect = w / h;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(w, h);
+                }
+            }
+            resizeSubcutRenderer();
+        }
+
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+            if (isCameraAnimating) {
+                camera.position.lerp(targetCamPos, 0.085);
+                controls.target.lerp(targetLookAt, 0.085);
+                if (camera.position.distanceTo(targetCamPos) < 0.03) isCameraAnimating = false;
+            }
+            controls.update();
+            renderer.render(scene, camera);
+
+            if (subRenderer && subScene && subCamera && !document.getElementById('detail-modal').classList.contains('hidden')) {
+                subControls.update();
+                subRenderer.render(subScene, subCamera);
+            }
+        }
+
+        let subScene, subCamera, subRenderer, subControls, subBlockGroup, cutGuideGroup;
+
+        function initSubcut3DScene() {
+            if (subRenderer) return;
+            const wrap = document.getElementById('subcut-3d-wrapper');
+            const w = wrap.clientWidth || 340;
+            const h = wrap.clientHeight || 235;
+
+            subScene = new THREE.Scene();
+            subCamera = new THREE.PerspectiveCamera(38, w / h, 0.1, 20);
+            subCamera.position.set(1.45, 1.15, 1.9);
+
+            subRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            subRenderer.setSize(w, h);
+            subRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            wrap.insertBefore(subRenderer.domElement, wrap.firstChild);
+
+            subScene.add(new THREE.HemisphereLight(0xffffff, 0x1e293b, 1.05));
+            const dl = new THREE.DirectionalLight(0xffffff, 0.9);
+            dl.position.set(3, 5, 4);
+            subScene.add(dl);
+            const dl2 = new THREE.DirectionalLight(0xfbbf24, 0.4);
+            dl2.position.set(-3, -2, -3);
+            subScene.add(dl2);
+
+            subControls = new THREE.OrbitControls(subCamera, subRenderer.domElement);
+            subControls.enableDamping = true;
+            subControls.dampingFactor = 0.08;
+            subControls.enablePan = false;
+            subControls.minDistance = 1.1;
+            subControls.maxDistance = 3.6;
+            subControls.autoRotate = true;
+            subControls.autoRotateSpeed = 1.8;
+
+            subBlockGroup = new THREE.Group();
+            subScene.add(subBlockGroup);
+        }
+
+        function resizeSubcutRenderer() {
+            const wrap = document.getElementById('subcut-3d-wrapper');
+            if (!wrap || !subRenderer || !subCamera) return;
+            const w = wrap.clientWidth;
+            const h = wrap.clientHeight;
+            if (w > 0 && h > 0) {
+                subCamera.aspect = w / h;
+                subCamera.updateProjectionMatrix();
+                subRenderer.setSize(w, h);
+            }
+        }
+
+        function rebuildSubcut3DBlock(cut) {
+            initSubcut3DScene();
+            while (subBlockGroup.children.length > 0) subBlockGroup.remove(subBlockGroup.children[0]);
+            subBlockGroup.add(createCompositeCutMesh(cut, state.mbLevelIdx, false));
+
+            cutGuideGroup = new THREE.Group();
+            cutGuideGroup.visible = state.showCutGuide;
+            [-0.36, 0, 0.36].forEach(xPos => {
+                const ring = new THREE.Mesh(
+                    new THREE.RingGeometry(0.46, 0.485, 32),
+                    new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+                );
+                ring.position.set(xPos, 0, 0);
+                ring.rotation.y = Math.PI / 2;
+                cutGuideGroup.add(ring);
+            });
+            subBlockGroup.add(cutGuideGroup);
+            setTimeout(resizeSubcutRenderer, 20);
+        }
+
+        function drawOrganicMarblingWeb(ctx, cx, cy, rw, rh, mbObj, seedOffset, angleDeg = -28) {
+            let seed = 101 + seedOffset * 37;
+            const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate((angleDeg * Math.PI) / 180);
+            ctx.translate(-cx, -cy);
+
+            for (let i = 0; i < 130; i++) {
+                const bx = cx + (rand() - 0.5) * rw * 2.1;
+                const by = cy + (rand() - 0.5) * rh * 2.1;
+                ctx.fillStyle = rand() > 0.45 ? mbObj.meatLight : mbObj.meatBase;
+                ctx.globalAlpha = 0.55;
+                ctx.beginPath();
+                ctx.ellipse(bx, by, 4 + rand() * 8, 2.5 + rand() * 4.5, (rand() - 0.5) * 0.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            const branchCount = Math.floor(85 * mbObj.density) + 12;
+            ctx.strokeStyle = mbObj.fatColor;
+            ctx.lineCap = 'round';
+            for (let i = 0; i < branchCount; i++) {
+                let vx = cx + (rand() - 0.5) * rw * 2.0;
+                let vy = cy + (rand() - 0.5) * rh * 2.0;
+                ctx.lineWidth = (0.9 + rand() * 1.6) * mbObj.veinThickness;
+                ctx.globalAlpha = 0.84;
+
+                ctx.beginPath();
+                ctx.moveTo(vx, vy);
+                const segs = 3 + Math.floor(rand() * 3);
+                for (let s = 0; s < segs; s++) {
+                    vx += (rand() - 0.25) * 18;
+                    vy += (rand() - 0.5) * 12;
+                    ctx.lineTo(vx, vy);
+                }
+                ctx.stroke();
+
+                if (mbObj.density >= 0.45) {
+                    ctx.fillStyle = mbObj.fatColor;
+                    ctx.beginPath();
+                    ctx.ellipse(vx + 3, vy - 2, 2.2 * mbObj.veinThickness, 1.3 * mbObj.veinThickness, rand() * Math.PI, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            ctx.restore();
+        }
+
+        function renderSlicedCrossSection(cut, targetCanvas = null, isMini = false) {
+            const canvas = targetCanvas || document.getElementById('slice-canvas');
+            if (!canvas) return;
+
+            let w, h, dpr;
+            if (isMini) {
+                w = 112; h = 76; dpr = 1;
+                canvas.width = w; canvas.height = h;
+            } else {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                w = Math.max(rect.width - 12, 290);
+                h = Math.max(rect.height - 12, 220);
+                canvas.width = w * dpr;
+                canvas.height = h * dpr;
+            }
+
+            const ctx = canvas.getContext('2d');
+            ctx.save();
+            ctx.scale(dpr, dpr);
+
+            const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.5, 10, w * 0.5, h * 0.5, w * 0.65);
+            bgGrad.addColorStop(0, '#162434');
+            bgGrad.addColorStop(1, '#080c12');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, w, h);
+
+            if (!isMini && state.macroZoom) {
+                ctx.translate(w * 0.5, h * 0.5);
+                ctx.scale(1.8, 1.8);
+                ctx.translate(-w * 0.5, -h * 0.5);
+            }
+
+            const mbObj = MB_LEVELS[state.mbLevelIdx];
+            const cx = w * 0.5;
+            const cy = h * 0.52;
+
+            if (cut.id === 'striploin' || cut.marblePattern === 'striploin_macro') {
+                const sw = w * 0.78, sh = h * 0.62;
+                const sx = cx - sw * 0.5, sy = cy - sh * 0.46;
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(sx + 10, sy + sh * 0.55);
+                ctx.bezierCurveTo(sx + sw * 0.15, sy - 10, sx + sw * 0.72, sy - 12, sx + sw - 6, sy + sh * 0.12);
+                ctx.lineTo(sx + sw - 4, sy + sh * 0.85);
+                ctx.bezierCurveTo(sx + sw * 0.65, sy + sh * 0.92, sx + sw * 0.28, sy + sh * 0.92, sx + 8, sy + sh * 0.82);
+                ctx.closePath();
+
+                const fatGrad = ctx.createLinearGradient(sx, sy, sx, sy + sh);
+                fatGrad.addColorStop(0, '#fffbeb');
+                fatGrad.addColorStop(0.35, '#fef3c7');
+                fatGrad.addColorStop(1, '#fde68a');
+                ctx.fillStyle = fatGrad;
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.moveTo(sx + 26, sy + sh * 0.52);
+                ctx.bezierCurveTo(sx + sw * 0.25, sy + sh * 0.14, sx + sw * 0.55, sy + sh * 0.16, sx + sw * 0.66, sy + sh * 0.30);
+                ctx.bezierCurveTo(sx + sw * 0.76, sy + sh * 0.18, sx + sw - 12, sy + sh * 0.16, sx + sw - 10, sy + sh * 0.24);
+                ctx.lineTo(sx + sw - 10, sy + sh * 0.80);
+                ctx.bezierCurveTo(sx + sw * 0.68, sy + sh * 0.86, sx + sw * 0.36, sy + sh * 0.86, sx + 28, sy + sh * 0.76);
+                ctx.closePath();
+                ctx.fillStyle = mbObj.meatBase;
+                ctx.fill();
+                ctx.save(); ctx.clip();
+                drawOrganicMarblingWeb(ctx, cx, cy, sw * 0.45, sh * 0.38, mbObj, 11, -32);
+                ctx.restore();
+
+                ctx.beginPath();
+                ctx.ellipse(sx + 22, sy + sh * 0.68, sw * 0.08, sh * 0.14, -0.25, 0, Math.PI * 2);
+                ctx.fillStyle = mbObj.meatBase;
+                ctx.fill();
+                ctx.save(); ctx.clip();
+                drawOrganicMarblingWeb(ctx, sx + 22, sy + sh * 0.68, sw * 0.09, sh * 0.15, mbObj, 22, 15);
+                ctx.restore();
+
+                ctx.strokeStyle = '#fffbeb';
+                ctx.lineWidth = isMini ? 2 : 3.5;
+                ctx.beginPath();
+                ctx.moveTo(sx + sw * 0.65, sy + sh * 0.28);
+                ctx.quadraticCurveTo(sx + sw * 0.70, sy + sh * 0.55, sx + sw * 0.74, sy + sh * 0.82);
+                ctx.stroke();
+                ctx.restore();
+            } else if (cut.id === 'ribeye' || cut.id === 'katarosu') {
+                const rx = w * 0.36, ry = h * 0.35;
+                ctx.save();
+                ctx.beginPath();
+                ctx.ellipse(cx, cy, rx, ry, -0.08, 0, Math.PI * 2);
+                ctx.fillStyle = '#fef3c7';
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.ellipse(cx + rx * 0.12, cy + ry * 0.08, rx * 0.76, ry * 0.68, -0.05, 0, Math.PI * 2);
+                ctx.fillStyle = mbObj.meatBase;
+                ctx.fill();
+                ctx.save(); ctx.clip();
+                drawOrganicMarblingWeb(ctx, cx, cy, rx, ry, mbObj, 31, -22);
+                ctx.restore();
+
+                ctx.beginPath();
+                ctx.ellipse(cx - rx * 0.25, cy - ry * 0.38, rx * 0.66, ry * 0.32, -0.45, 0, Math.PI * 2);
+                ctx.fillStyle = mbObj.meatBase;
+                ctx.fill();
+                ctx.save(); ctx.clip();
+                drawOrganicMarblingWeb(ctx, cx - rx * 0.25, cy - ry * 0.38, rx * 0.65, ry * 0.32, mbObj, 44, -40);
+                ctx.restore();
+
+                ctx.strokeStyle = '#fffbeb';
+                ctx.lineWidth = isMini ? 2.5 : 5;
+                ctx.beginPath();
+                ctx.moveTo(cx - rx * 0.85, cy - ry * 0.05);
+                ctx.quadraticCurveTo(cx - rx * 0.1, cy - ry * 0.15, cx + rx * 0.45, cy - ry * 0.68);
+                ctx.stroke();
+
+                ctx.fillStyle = '#fffbeb';
+                ctx.beginPath();
+                ctx.ellipse(cx - rx * 0.15, cy - ry * 0.12, rx * 0.18, ry * 0.14, 0.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            } else if (cut.id === 'tbone') {
+                const tw = w * 0.68, th = h * 0.66;
+                ctx.save();
+                ctx.beginPath();
+                ctx.ellipse(cx - tw * 0.18, cy, tw * 0.26, th * 0.44, -0.1, 0, Math.PI * 2);
+                ctx.fillStyle = mbObj.meatBase;
+                ctx.fill();
+                ctx.save(); ctx.clip();
+                drawOrganicMarblingWeb(ctx, cx - tw * 0.18, cy, tw * 0.28, th * 0.44, mbObj, 51, -20);
+                ctx.restore();
+
+                ctx.beginPath();
+                ctx.ellipse(cx + tw * 0.22, cy + th * 0.04, tw * 0.18, th * 0.30, 0.1, 0, Math.PI * 2);
+                ctx.fillStyle = mbObj.meatBase;
+                ctx.fill();
+                ctx.save(); ctx.clip();
+                drawOrganicMarblingWeb(ctx, cx + tw * 0.22, cy, tw * 0.18, th * 0.30, mbObj, 58, 15);
+                ctx.restore();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.beginPath();
+                ctx.roundRect(cx - 5, cy - th * 0.45, 10, th * 0.90, 4);
+                ctx.roundRect(cx - tw * 0.34, cy - th * 0.46, tw * 0.68, 11, 5);
+                ctx.fill();
+                ctx.restore();
+            } else {
+                ctx.save();
+                ctx.beginPath();
+                if (cut.shapeType === 'paddle_blade') {
+                    ctx.ellipse(cx, cy, w * 0.38, h * 0.34, 0, 0, Math.PI * 2);
+                } else if (cut.shapeType === 'triangle_tip' || cut.shapeType === 'bavette_fan') {
+                    ctx.moveTo(cx - w * 0.38, cy + h * 0.28);
+                    ctx.quadraticCurveTo(cx, cy - h * 0.44, cx + w * 0.38, cy + h * 0.24);
+                    ctx.quadraticCurveTo(cx, cy + h * 0.38, cx - w * 0.38, cy + h * 0.28);
+                } else if (cut.shapeType === 'cylinder_tender' || cut.shapeType === 'tongue_root' || cut.shapeType === 'tongue_mid' || cut.shapeType === 'knuckle_core' || cut.shapeType === 'cone_taper') {
+                    ctx.ellipse(cx, cy, h * 0.36, h * 0.34, 0, 0, Math.PI * 2);
+                } else {
+                    const rw = w * 0.38, rh = h * 0.33, r = 22;
+                    ctx.roundRect(cx - rw, cy - rh, rw * 2, rh * 2, r);
+                }
+                ctx.closePath();
+
+                if (cut.fatCap === 'top_fat') {
+                    ctx.lineWidth = isMini ? 4 : 11;
+                    ctx.strokeStyle = '#fef3c7';
+                    ctx.stroke();
+                } else if (cut.fatCap === 'silver_skin') {
+                    ctx.lineWidth = isMini ? 2 : 5;
+                    ctx.strokeStyle = '#cbd5e1';
+                    ctx.stroke();
+                }
+
+                ctx.fillStyle = mbObj.meatBase;
+                ctx.fill();
+                ctx.clip();
+
+                if (cut.marblePattern === 'feather_vein') {
+                    ctx.lineWidth = isMini ? 2 : 4.5;
+                    ctx.strokeStyle = '#f8fafc';
+                    ctx.beginPath();
+                    ctx.moveTo(cx - w * 0.4, cy);
+                    ctx.quadraticCurveTo(cx, cy - 6, cx + w * 0.4, cy);
+                    ctx.stroke();
+                    drawOrganicMarblingWeb(ctx, cx, cy, w * 0.38, h * 0.34, mbObj, 61, 35);
+                } else if (cut.marblePattern === 'layered_karubi') {
+                    for (let l = -2; l <= 2; l++) {
+                        const ly = cy + l * (isMini ? 7 : 21);
+                        ctx.lineWidth = (isMini ? 1.5 : 4) + mbObj.density * (isMini ? 2 : 5);
+                        ctx.strokeStyle = mbObj.fatColor;
+                        ctx.globalAlpha = 0.85;
+                        ctx.beginPath();
+                        ctx.moveTo(cx - w * 0.4, ly);
+                        ctx.bezierCurveTo(cx - 40, ly - 9, cx + 40, ly + 9, cx + w * 0.4, ly);
+                        ctx.stroke();
+                    }
+                    drawOrganicMarblingWeb(ctx, cx, cy, w * 0.38, h * 0.34, mbObj, 72, -15);
+                } else {
+                    const mult = cut.marblePattern === 'lean_grain' ? 0.35 : cut.marblePattern === 'fine_velvet' ? 0.65 : 1.05;
+                    drawOrganicMarblingWeb(ctx, cx, cy, w * 0.38, h * 0.34, { ...mbObj, density: mbObj.density * mult }, 83, -25);
+                }
+                ctx.restore();
+            }
+
+            ctx.restore();
+
+            if (!isMini) {
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 10px "Noto Sans Thai", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`หน้าตัดจำลอง: ${cut.nameJp} • ${MB_LEVELS[state.mbLevelIdx].label}${state.macroZoom ? ' (ซูม 1.8x)' : ''}`, cx, h - 6);
+            }
+        }
+
+        function setInspectorView(view) {
+            state.inspectorView = view;
+            const isBlock = view === 'block';
+            document.getElementById('insp-tab-block').className = isBlock ? 'mode-btn active' : 'mode-btn';
+            document.getElementById('insp-tab-slice').className = !isBlock ? 'mode-btn active' : 'mode-btn';
+            document.getElementById('insp-tab-block').style.padding = '6px 4px';
+            document.getElementById('insp-tab-slice').style.padding = '6px 4px';
+            document.getElementById('insp-tab-block').style.fontSize = '10.5px';
+            document.getElementById('insp-tab-slice').style.fontSize = '10.5px';
+
+            document.getElementById('subcut-3d-wrapper').classList.toggle('hidden', !isBlock);
+            document.getElementById('slice-canvas-wrapper').classList.toggle('hidden', isBlock);
+            document.getElementById('btn-cut-guide').classList.toggle('hidden', !isBlock);
+            document.getElementById('btn-macro-zoom').classList.toggle('hidden', isBlock);
+
+            const cut = SUB_CUTS.find(c => c.id === state.modalCutId);
+            if (cut) {
+                if (isBlock) setTimeout(resizeSubcutRenderer, 20);
+                else setTimeout(() => renderSlicedCrossSection(cut), 20);
+            }
+        }
+
+        function toggleCutGuide() {
+            state.showCutGuide = !state.showCutGuide;
+            if (cutGuideGroup) cutGuideGroup.visible = state.showCutGuide;
+            const btn = document.getElementById('btn-cut-guide');
+            if (btn) btn.style.opacity = state.showCutGuide ? '1' : '0.5';
+        }
+
+        function toggleMacroZoom() {
+            state.macroZoom = !state.macroZoom;
+            const txt = document.getElementById('macro-zoom-txt');
+            if (txt) txt.textContent = state.macroZoom ? 'ซูม 1.0x' : 'ซูม 1.8x';
+            const cut = SUB_CUTS.find(c => c.id === state.modalCutId);
+            if (cut) renderSlicedCrossSection(cut);
+        }
+
+        function setGlobalMarbling(idx) {
+            state.mbLevelIdx = idx;
+            [0, 1, 2, 3].forEach(i => {
+                const hudBtn = document.getElementById(`hud-mb-${i}`);
+                if (hudBtn) hudBtn.classList.toggle('active', i === idx);
+            });
+            if (cowGroup && Object.keys(muscleMeshes).length > 0) build3DMuscleMeshes();
+            setMarblingLevel(idx);
+        }
+
+        function setMarblingLevel(idx) {
+            state.mbLevelIdx = idx;
+            [0, 1, 2, 3].forEach(i => {
+                const btn = document.getElementById(`mb-btn-${i}`);
+                if (btn) btn.classList.toggle('active', i === idx);
+            });
+            const noteEl = document.getElementById('mb-dynamic-note');
+            if (noteEl) noteEl.innerHTML = MB_LEVELS[idx].note;
+
+            const cut = SUB_CUTS.find(c => c.id === state.modalCutId);
+            if (cut) {
+                document.getElementById('mb-temp-pill').textContent = `🌡️ แนะนำ ${cut.temp}`;
+                rebuildSubcut3DBlock(cut);
+                renderSlicedCrossSection(cut);
+            }
+        }
+
+        function setSystemMode(mode) {
+            state.system = mode;
+            ['jp', 'intl', 'both'].forEach(m => {
+                document.getElementById(`sys-${m}`).classList.toggle('active', m === mode);
+            });
+            renderZoneStrip();
+            renderZoneCutsGrid();
+            updateActiveCutBanner();
+        }
+
+        function selectZoneFilter(zoneId) {
+            state.selectedZoneId = zoneId;
+            state.selectedCutId = null;
+            update3DMaterials();
+            renderZoneStrip();
+            renderZoneCutsGrid();
+            updateActiveCutBanner();
+
+            if (zoneId === 'neck_head') { targetCamPos.set(2.9, 0.6, 2.2); targetLookAt.set(1.75, 0.3, 0); isCameraAnimating = true; }
+            else if (zoneId === 'round' || zoneId === 'rump') { targetCamPos.set(-2.5, 0.55, 2.5); targetLookAt.set(-1.15, 0.25, 0); isCameraAnimating = true; }
+            else if (zoneId === 'all') { setCameraPreset('side'); }
+        }
+
+        function selectCutIn3D(cutId) {
+            const cut = SUB_CUTS.find(c => c.id === cutId);
+            if (!cut) return;
+            state.selectedCutId = cutId;
+            state.selectedZoneId = cut.zoneId;
+            if (controls) { controls.autoRotate = false; updateAutoRotateUI(); }
+            update3DMaterials();
+            focusCameraOnCut(cut);
+            renderZoneStrip();
+            renderZoneCutsGrid();
+            updateActiveCutBanner();
+            lucide.createIcons();
+        }
+
+        function clearCutSelection() {
+            state.selectedCutId = null;
+            update3DMaterials();
+            updateActiveCutBanner();
+            renderZoneCutsGrid();
+            setCameraPreset('side');
+        }
+
+        function formatCutTitle(cut) {
+            if (state.system === 'jp') return `${cut.nameJp} (${cut.romaji})`;
+            if (state.system === 'intl') return cut.nameIntl;
+            return `${cut.nameJp} ⇄ ${cut.nameIntl}`;
+        }
+
+        function renderZoneStrip() {
+            const strip = document.getElementById('zone-strip');
+            strip.innerHTML = PRIMAL_ZONES.map(z => {
+                const active = z.id === state.selectedZoneId;
+                const label = state.system === 'jp' ? z.jp : state.system === 'intl' ? z.intl : z.th;
+                return `<button onclick="selectZoneFilter('${z.id}')" class="zone-pill ${active ? 'active' : ''}">${label}</button>`;
+            }).join('');
+        }
+
+        function updateActiveCutBanner() {
+            const banner = document.getElementById('active-cut-banner');
+            const resetBtn = document.getElementById('btn-reset-focus');
+            const xrayBadge = document.getElementById('xray-badge');
+
+            if (!state.selectedCutId) {
+                banner.classList.add('hidden');
+                resetBtn.classList.add('hidden');
+                xrayBadge.innerHTML = `<span class="dot-green"></span> แตะก้อนเนื้อตัดแต่งเพื่อ X-Ray โฟกัส`;
+                return;
+            }
+
+            const cut = SUB_CUTS.find(c => c.id === state.selectedCutId);
+            const zone = PRIMAL_ZONES.find(z => z.id === cut.zoneId);
+            banner.classList.remove('hidden');
+            resetBtn.classList.remove('hidden');
+
+            const layerLabel = cut.layer === 'deep' ? 'ชั้นลึก (Deep Internal)' : cut.layer === 'inner' ? 'ชั้นกลาง (Inner)' : 'ชั้นนอก (Outer)';
+            xrayBadge.innerHTML = `<span class="dot-amber"></span> X-Ray: ${layerLabel}`;
+
+            document.getElementById('acb-zone').textContent = `${zone ? zone.th : ''} • ${cut.shapeLabel}`;
+            document.getElementById('acb-title').textContent = cut.nameTh;
+            document.getElementById('acb-sub').textContent = formatCutTitle(cut);
+            document.getElementById('acb-desc').textContent = cut.desc;
+            document.getElementById('acb-muscle').textContent = `🦴 ${cut.muscle}`;
+            document.getElementById('acb-temp').textContent = `🌡️ ${cut.temp}`;
+        }
+
+        function renderZoneCutsGrid() {
+            const list = state.selectedZoneId === 'all' ? SUB_CUTS : SUB_CUTS.filter(c => c.zoneId === state.selectedZoneId);
+            const zoneObj = PRIMAL_ZONES.find(z => z.id === state.selectedZoneId);
+            document.getElementById('zone-list-heading').textContent =
+                state.selectedZoneId === 'all' ? `ชิ้นส่วนย่อยตัดแต่งทั้งหมด (${list.length} ชิ้น)` : `ชิ้นส่วนในโซน ${zoneObj.th} (${list.length} ชิ้น)`;
+
+            document.getElementById('zone-cuts-grid').innerHTML = list.map(c => {
+                const isSel = c.id === state.selectedCutId;
+                const layerTag = c.layer === 'deep' ? 'ชั้นลึก' : c.layer === 'inner' ? 'ชั้นกลาง' : 'ชั้นนอก';
+                return `
+                    <div onclick="selectCutIn3D('${c.id}')" class="cut-row-card ${isSel ? 'selected' : ''}">
+                        <div style="min-width:0;">
+                            <div style="display:flex;align-items:center;gap:6px;">
+                                <span style="width:8px;height:8px;border-radius:50%;flex-shrink:0;background-color:#${c.color.toString(16).padStart(6, '0')}"></span>
+                                <span style="font-size:12.5px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.nameTh}</span>
+                                <span style="font-size:9.5px;padding:1px 6px;border-radius:6px;background:var(--bg-card);color:var(--text-sub);border:1px solid var(--border);flex-shrink:0;">${layerTag}</span>
+                            </div>
+                            <div style="font-size:11px;color:var(--text-sub);margin-top:3px;padding-left:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${formatCutTitle(c)}</div>
+                        </div>
+                        <button onclick="event.stopPropagation(); openDetailModal('${c.id}', 'slice')" class="btn-ghost-dark" style="color:var(--amber-light);border-color:rgba(229,156,36,0.4);flex-shrink:0;">
+                            หน้าตัด & ก้อน
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function switchTab(tab) {
+            state.tab = tab;
+            ['3d', 'encyclopedia', 'compare', 'quiz'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+                document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
+            });
+            if (tab === '3d') setTimeout(onWindowResize, 30);
+            else if (tab === 'encyclopedia') renderEncyclopedia();
+            else if (tab === 'quiz') updateQuizUI();
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            lucide.createIcons();
+        }
+
+        function openQuickSearch() {
+            switchTab('encyclopedia');
+            setTimeout(() => document.getElementById('encyc-search').focus(), 60);
+        }
+
+        function setEncycFilter(f) {
+            state.encycFilter = f;
+            document.querySelectorAll('.ef-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.f === f);
+            });
+            renderEncyclopedia();
+        }
+
+        function clearEncycSearch() {
+            document.getElementById('encyc-search').value = '';
+            renderEncyclopedia();
+        }
+
+        function renderEncyclopedia() {
+            const q = (document.getElementById('encyc-search').value || '').trim().toLowerCase();
+            document.getElementById('encyc-clear').classList.toggle('hidden', !q);
+
+            const items = SUB_CUTS.filter(c => {
+                const matchF = state.encycFilter === 'all' ? true
+                    : state.encycFilter === 'fav' ? state.favorites.includes(c.id)
+                    : c.methods.includes(state.encycFilter);
+                if (!matchF) return false;
+                if (!q) return true;
+                return c.nameTh.toLowerCase().includes(q)
+                    || c.nameIntl.toLowerCase().includes(q)
+                    || c.nameJp.toLowerCase().includes(q)
+                    || c.romaji.toLowerCase().includes(q)
+                    || c.muscle.toLowerCase().includes(q);
+            });
+
+            document.getElementById('encyc-count').textContent = `พบ ${items.length} ชิ้นส่วน`;
+            const list = document.getElementById('encyc-list');
+            if (!items.length) {
+                list.innerHTML = `<div class="surface-card" style="text-align:center;color:var(--text-sub);font-size:12px;">ไม่พบชิ้นส่วนที่ค้นหา ลองพิมพ์คำอื่น เช่น Tomahawk, Bavette, Flat Iron, Misuji, Shinshin, Sankaku</div>`;
+                return;
+            }
+
+            list.innerHTML = items.map(c => {
+                const isFav = state.favorites.includes(c.id);
+                return `
+                    <div onclick="openDetailModal('${c.id}', 'slice')" class="surface-card" style="margin-top:0;cursor:pointer;">
+                        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+                            <div style="min-width:0;">
+                                <div style="font-size:13.5px;font-weight:800;color:#fff;">${c.nameTh}</div>
+                                <div style="font-size:11.5px;color:var(--text-sub);margin-top:2px;">${c.nameIntl}</div>
+                                <div class="font-jp" style="font-size:11px;color:var(--amber-light);margin-top:2px;">${c.nameJp} • ${c.romaji}</div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                                <button onclick="event.stopPropagation(); jumpTo3DCut('${c.id}')" class="btn-ghost-dark" style="color:var(--amber-light);border-color:rgba(229,156,36,0.4);">
+                                    <i data-lucide="box" style="width:12px;height:12px;"></i> X-Ray
+                                </button>
+                                <button onclick="event.stopPropagation(); toggleFavorite('${c.id}')" class="icon-btn" style="color:${isFav ? 'var(--amber-light)' : '#64748b'};">
+                                    <i data-lucide="star" style="width:15px;height:15px;"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:11px;color:var(--text-sub);">
+                            <span>📐 ${c.shapeLabel}</span>
+                            <span style="color:#ef4444;font-weight:700;">ดูหน้าตัด & MB →</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function jumpTo3DCut(cutId) {
+            switchTab('3d');
+            setTimeout(() => selectCutIn3D(cutId), 60);
+        }
+
+        function openDetailModal(cutId, initialView = 'slice') {
+            const c = SUB_CUTS.find(item => item.id === cutId);
+            if (!c) return;
+            state.modalCutId = cutId;
+            state.macroZoom = false;
+            document.getElementById('macro-zoom-txt').textContent = 'ซูม 1.8x';
+
+            const zone = PRIMAL_ZONES.find(z => z.id === c.zoneId);
+            document.getElementById('dm-zone').textContent = zone ? zone.th : '';
+            document.getElementById('dm-shape-badge').textContent = c.shapeLabel;
+            document.getElementById('dm-th').textContent = c.nameTh;
+            document.getElementById('dm-intl').textContent = c.nameIntl;
+            document.getElementById('dm-jp').textContent = `${c.nameJp} • ${c.romaji}`;
+
+            document.getElementById('dm-vt').textContent = `${c.tenderness}/5`;
+            document.getElementById('dm-bt').style.width = `${(c.tenderness / 5) * 100}%`;
+            document.getElementById('dm-vm').textContent = `${c.marbling}/5`;
+            document.getElementById('dm-bm').style.width = `${(c.marbling / 5) * 100}%`;
+            document.getElementById('dm-vb').textContent = `${c.beefiness}/5`;
+            document.getElementById('dm-bb').style.width = `${(c.beefiness / 5) * 100}%`;
+
+            document.getElementById('dm-muscle').textContent = c.muscle;
+            document.getElementById('dm-grain').textContent = c.grain;
+            document.getElementById('dm-desc').textContent = c.desc;
+            document.getElementById('dm-methods').innerHTML = c.methods.map(m =>
+                `<span class="zone-pill" style="cursor:default;">${METHOD_LABELS[m] || m}</span>`
+            ).join('');
+
+            const sidesBox = document.getElementById('dm-sides-box');
+            if (c.adjacentSides && c.adjacentSides.length) {
+                sidesBox.classList.remove('hidden');
+                document.getElementById('dm-sides-list').innerHTML = c.adjacentSides.map(s => `
+                    <div style="background:rgba(9,14,20,0.75);padding:8px;border-radius:10px;border:1px solid var(--border);">
+                        <div style="font-size:11px;font-weight:800;color:#fff;">• ${s.side}</div>
+                        <div style="font-size:11px;color:#cbd5e1;margin-top:2px;line-height:1.4;">${s.detail}</div>
+                    </div>
+                `).join('');
+            } else {
+                sidesBox.classList.add('hidden');
+            }
+
+            const defaultMb = c.marbling >= 5 ? 3 : c.marbling === 4 ? 2 : c.marbling === 3 ? 1 : 0;
+            state.mbLevelIdx = defaultMb;
+
+            updateModalFavUI();
+            document.getElementById('detail-modal').classList.remove('hidden');
+            setInspectorView(initialView);
+            setMarblingLevel(defaultMb);
+            lucide.createIcons();
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detail-modal').classList.add('hidden');
+            state.modalCutId = null;
+        }
+
+        function viewCurrentModalIn3D() {
+            const id = state.modalCutId;
+            closeDetailModal();
+            if (id) jumpTo3DCut(id);
+        }
+
+        function toggleFavorite(cutId) {
+            const idx = state.favorites.indexOf(cutId);
+            if (idx >= 0) {
+                state.favorites.splice(idx, 1);
+                showToast('นำออกจากรายการโปรดแล้ว');
+            } else {
+                state.favorites.push(cutId);
+                showToast('บันทึกรายการโปรดแล้ว ⭐');
+            }
+            saveStorage();
+            if (state.tab === 'encyclopedia') renderEncyclopedia();
+            if (state.modalCutId === cutId) updateModalFavUI();
+        }
+
+        function toggleFavModal() {
+            if (state.modalCutId) toggleFavorite(state.modalCutId);
+        }
+
+        function updateModalFavUI() {
+            const isFav = state.favorites.includes(state.modalCutId);
+            document.getElementById('dm-fav').innerHTML = `<i data-lucide="star" style="width:15px;height:15px;color:${isFav ? 'var(--amber-light)' : '#94a3b8'};"></i>`;
+            lucide.createIcons();
+        }
+
+        function renderCompareMatrix() {
+            document.getElementById('compare-list').innerHTML = COMPARE_MATRIX.map(row => `
+                <div onclick="jumpZoneTo3D('${row.zoneId}')" class="surface-card" style="margin-top:0;cursor:pointer;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:6px;border-bottom:1px solid var(--border);margin-bottom:8px;">
+                        <span style="font-size:12px;font-weight:800;color:var(--amber-light);">${row.zone}</span>
+                        <span style="font-size:10.5px;color:var(--text-sub);">ดูใน 3D →</span>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11.5px;">
+                        <div style="background:var(--bg-surface);padding:8px;border-radius:10px;border:1px solid rgba(185,43,39,0.28);">
+                            <div style="font-size:10px;font-weight:800;color:#f87171;">🇯🇵 ญี่ปุ่น (Wagyu)</div>
+                            <div style="color:#e2e8f0;margin-top:3px;line-height:1.35;">${row.jp}</div>
+                        </div>
+                        <div style="background:var(--bg-surface);padding:8px;border-radius:10px;border:1px solid rgba(229,156,36,0.28);">
+                            <div style="font-size:10px;font-weight:800;color:var(--amber-light);">🌎 สากล (US/French)</div>
+                            <div style="color:#e2e8f0;margin-top:3px;line-height:1.35;">${row.intl}</div>
+                        </div>
+                    </div>
+                    <div style="margin-top:8px;padding:7px 9px;border-radius:10px;background:rgba(9,14,20,0.65);font-size:11px;color:var(--text-sub);line-height:1.4;">
+                        💡 ${row.tip}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function jumpZoneTo3D(zoneId) {
+            switchTab('3d');
+            setTimeout(() => selectZoneFilter(zoneId), 60);
+        }
+
+        function initQuizRound() {
+            const pool = [...QUIZ_BANK];
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+            state.quizRound = pool.slice(0, 10).map(item => {
+                const opts = item.opts.map((text, idx) => ({ text, ok: idx === item.ans }));
+                for (let i = opts.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [opts[i], opts[j]] = [opts[j], opts[i]];
+                }
+                return { ...item, opts };
+            });
+            state.quizIdx = 0;
+            state.quizScore = 0;
+            state.quizAnswered = false;
+            document.getElementById('quiz-box').classList.remove('hidden');
+            document.getElementById('quiz-done').classList.add('hidden');
+            renderQuizStep();
+            updateQuizUI();
+        }
+
+        function updateQuizUI() {
+            document.getElementById('quiz-hs').textContent = `${state.highScore} / 10`;
+            document.getElementById('quiz-cs').textContent = `${state.quizScore} / 10`;
+        }
+
+        function renderQuizStep() {
+            const q = state.quizRound[state.quizIdx];
+            state.quizAnswered = false;
+            document.getElementById('q-step').textContent = `ข้อที่ ${state.quizIdx + 1} / 10`;
+            document.getElementById('q-bar').style.width = `${((state.quizIdx + 1) / 10) * 100}%`;
+            document.getElementById('q-text').textContent = q.q;
+            document.getElementById('q-hint').textContent = `💡 คำใบ้: ${q.hint}`;
+            document.getElementById('q-fb').classList.add('hidden');
+            document.getElementById('q-next').classList.add('hidden');
+
+            document.getElementById('q-opts').innerHTML = q.opts.map((o, i) => `
+                <button id="qo-${i}" onclick="pickQuizOpt(${i})" class="cut-row-card" style="text-align:left;justify-content:flex-start;font-size:12.5px;font-weight:700;color:#e2e8f0;">
+                    ${o.text}
+                </button>
+            `).join('');
+        }
+
+        function pickQuizOpt(idx) {
+            if (state.quizAnswered) return;
+            state.quizAnswered = true;
+            const q = state.quizRound[state.quizIdx];
+            const picked = q.opts[idx];
+
+            if (picked.ok) {
+                state.quizScore++;
+                if (state.quizScore > state.highScore) {
+                    state.highScore = state.quizScore;
+                    saveStorage();
+                }
+            }
+            updateQuizUI();
+
+            q.opts.forEach((o, i) => {
+                const b = document.getElementById(`qo-${i}`);
+                if (o.ok) { b.style.borderColor = '#22c55e'; b.style.background = 'rgba(34,197,94,0.16)'; b.style.color = '#86efac'; }
+                else if (i === idx) { b.style.borderColor = '#ef4444'; b.style.background = 'rgba(185,43,39,0.22)'; b.style.color = '#fca5a5'; }
+                else { b.style.opacity = '0.5'; }
+            });
+
+            const fb = document.getElementById('q-fb');
+            fb.classList.remove('hidden');
+            fb.style.background = picked.ok ? 'rgba(34,197,94,0.14)' : 'rgba(185,43,39,0.16)';
+            fb.style.border = picked.ok ? '1px solid rgba(34,197,94,0.4)' : '1px solid rgba(239,68,68,0.4)';
+            fb.style.color = '#f1f5f9';
+            fb.innerHTML = `<strong style="display:block;margin-bottom:3px;color:${picked.ok ? '#4ade80' : '#f87171'};">${picked.ok ? '✅ ถูกต้อง!' : '❌ ยังไม่ถูกนะ'}</strong>${q.exp}`;
+
+            document.getElementById('q-next').classList.remove('hidden');
+            document.getElementById('q-next-lbl').textContent = state.quizIdx === 9 ? 'ดูผลคะแนน' : 'ข้อถัดไป';
+        }
+
+        function nextQuiz() {
+            if (state.quizIdx < 9) {
+                state.quizIdx++;
+                renderQuizStep();
+            } else {
+                document.getElementById('quiz-box').classList.add('hidden');
+                document.getElementById('quiz-done').classList.remove('hidden');
+                document.getElementById('q-final-score').textContent = `${state.quizScore} / 10 คะแนน`;
+                document.getElementById('q-final-msg').textContent =
+                    state.quizScore >= 8 ? 'สุดยอดระดับเชฟมืออาชีพ!' :
+                    state.quizScore >= 5 ? 'เก่งมาก! ลองดูหน้าตัดและลาย MB เพิ่มเติมอีกนิดนะ' :
+                    'เริ่มต้นได้ดี! ลองกด X-Ray ดูรูปทรงก้อนเนื้อแล้วมาลองใหม่';
+                lucide.createIcons();
+            }
+        }
+
+        function openInstallModal() {
+            document.getElementById('install-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+        function closeInstallModal() {
+            document.getElementById('install-modal').classList.add('hidden');
+        }
+        function copyFullSourceCode() {
+            const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const ta = document.createElement('textarea');
+            ta.value = fullHtml;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('คัดลอกโค้ดเว็บแอป 3D ทั้งหมดแล้ว!');
+            } catch (e) {
+                showToast('คัดลอกไม่สำเร็จ');
+            }
+            document.body.removeChild(ta);
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-txt').textContent = msg;
+            t.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+        }
+
+        window.onload = function () {
+            loadStorage();
+            init3DScene();
+            setGlobalMarbling(state.mbLevelIdx);
+            renderZoneStrip();
+            renderZoneCutsGrid();
+            renderEncyclopedia();
+            renderCompareMatrix();
+            initQuizRound();
+            lucide.createIcons();
+        };
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(e => console.warn('SW failed', e));
+            });
+        }
+    </script>
+</body>
+</html>
